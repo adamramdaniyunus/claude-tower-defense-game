@@ -39,6 +39,10 @@ Buka `index.html` di browser. Tidak perlu instal apa pun.
 
 Tiap file di `aset-png/karakter` berisi 4 kolom x 4 baris, satu frame 48x32 piksel. Urutan barisnya: diam (2 frame), jalan (4), serang (4), mati (3).
 
+## Tentang proyek ini
+
+Proyek ini dibuat sebagai eksperimen dan sarana belajar, bukan untuk tujuan komersial.
+
 ## Lisensi
 
 Gratis dan bebas dipakai. Kode dan aset memakai [lisensi MIT](LICENSE): boleh dimainkan, disalin, diubah, dan dibagikan, asalkan teks lisensinya ikut disertakan.
