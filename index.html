@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<title>Penjaga Lembah</title>
+<meta name="claude:search" content="A playable pixel-art tower defense game in Indonesian with a title menu, a map select screen, three maps (green valley, red desert, snowy peak) and three difficulty levels. The player taps a plot to open a ring of four towers, upgrades or sells them, moves two heroes (a wind knight and a fire archer) whose automatic skills combine into a firestorm, on large maps that can be zoomed and dragged, calls meteors and reinforcements, and links nearby towers into six tower combos, and survives ten waves of thirteen monster types such as ghosts, skeletons, trolls and golems. Below the game are an animated gallery of its original sprites and the small tiles each map is built from. Similar in genre to classic fantasy tower defense games.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Pixelify+Sans:wght@500;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<main><div id="stage"><div id="view">
+<canvas id="c" width="1440" height="1008" aria-label="Peta permainan"></canvas>
+
+<div id="hud" hidden>
+  <div id="papan" class="px"><span><canvas width="12" height="12" data-ic="hati"></canvas><b id="lives" aria-label="Nyawa">20</b></span><span><canvas width="12" height="12" data-ic="emas"></canvas><b id="gold" aria-label="Emas">0</b></span><span><canvas width="12" height="12" data-ic="tengkorak"></canvas><b id="wave" aria-label="Gelombang">0/8</b></span></div>
+  <div id="atas"><button id="spd" class="kotak px" data-act="cepat" aria-label="Kecepatan">1x</button><button id="zum" class="kotak" data-act="zoom" aria-label="Perbesar peta"><canvas width="12" height="12" data-ic="kaca"></canvas></button><button id="full" class="kotak" data-act="penuh" aria-label="Layar penuh"><canvas width="12" height="12" data-ic="penuh"></canvas></button><button id="pause" class="kotak" data-act="jeda" aria-label="Jeda"><canvas width="12" height="12" data-ic="jeda"></canvas></button></div>
+  <div id="waves"></div>
+  <div id="skills"><span class="duo"><button id="h-raka" class="bulat" data-k="" aria-label="Gerakkan Kapten Raka"><canvas id="fRaka" width="20" height="20"></canvas><span class="hp"><i></i></span><span class="pip"><canvas width="12" height="12" data-ic="angin"></canvas></span><em>Tk 1</em></button><button id="h-laras" class="bulat" data-k="" aria-label="Gerakkan Laras"><canvas id="fLaras" width="20" height="20"></canvas><span class="hp"><i></i></span><span class="pip"><canvas width="12" height="12" data-ic="api"></canvas></span><em>Tk 1</em></button></span><span class="duo"><button id="met" class="bulat" data-k="Meteor" aria-label="Hujan meteor"><canvas width="12" height="12" data-ic="meteor"></canvas><em>Meteor</em></button><button id="rein" class="bulat" data-k="Bantuan" aria-label="Bala bantuan"><canvas id="fRein" width="20" height="20"></canvas><em>Bantuan</em></button></span></div>
+  <div id="ring" hidden></div><div id="tip" role="status" hidden></div>
+  <div id="arah" class="px" hidden></div>
+</div>
+<div id="say" class="px" role="status"></div>
+
+<div id="scr-menu" class="scr"><h1>Penjaga<br>Lembah</h1><button class="utama" data-act="main">Main</button><div class="baris"><button data-act="cara">Cara main</button><button data-act="buku">Buku monster</button><button data-act="suara">Suara: nyala</button><button data-act="penuh">Layar penuh</button></div></div>
+
+<div id="scr-peta" class="scr" hidden><div class="judul"><button data-act="menu">Kembali</button><h2>Pilih peta</h2></div><div id="maps"></div><div id="diffs" role="group" aria-label="Tingkat kesulitan"></div></div>
+
+<div id="scr-cara" class="scr" hidden><div class="judul"><button data-act="menu">Kembali</button><h2>Cara main</h2></div><ul>
+<li><canvas id="cT" width="32" height="48"></canvas><span><b>Bangun menara.</b> Tekan lahan berpapan kuning, lalu pilih menaranya. Dua jenis menara yang berdekatan membentuk combo.</span></li>
+<li><canvas width="48" height="32" data-n="orc"></canvas><span><b>Panggil musuh.</b> Tekan tengkorak di ujung jalan. Makin cepat dipanggil, makin banyak bonus emas.</span></li>
+<li><canvas width="48" height="32" data-n="pahlawan"></canvas><span><b>Gerakkan pahlawan.</b> Tekan Raka, Laras, atau potretnya, lalu tekan jalan tujuannya. Geser peta dengan jari atau mouse saat di-zoom.</span></li>
+<li><canvas width="48" height="32" data-n="kelelawar"></canvas><span><b>Awasi yang terbang.</b> Kelelawar melewati prajurit dan hanya kena Pemanah, Penyihir, dan panah Laras.</span></li>
+<li class="lebar"><canvas id="cA" width="36" height="42"></canvas><span><b>Dekatkan Raka dan Laras.</b> Jurus mereka keluar sendiri. Kalau angin Raka melewati api Laras, jadilah Badai Api. Jurus putar Raka juga meledakkan musuh yang terbakar.</span></li></ul></div>
+
+<div id="scr-buku" class="scr" hidden><div class="judul"><button data-act="tutup">Kembali</button><h2>Buku monster</h2></div><h3>Combo menara</h3><p>Dua menara berbeda jenis dalam jarak 5 kotak otomatis terhubung.</p><ul id="bukuC"></ul><h3>Monster</h3><ul id="bukuM"></ul></div>
+
+<div id="scr-baru" class="scr" role="dialog" aria-modal="true" aria-labelledby="kN" aria-describedby="kS kL" hidden><div class="kartu"><p class="label">Monster baru</p><canvas id="kM" width="48" height="32"></canvas><div class="isi"><h2 id="kN"></h2><p id="kS"></p><p class="lawan"><b>Cara melawan</b><span id="kL"></span></p><p id="kP"><canvas width="32" height="48"></canvas><canvas width="32" height="48"></canvas><b id="kC"></b></p></div><button id="kO" class="utama" data-act="paham">Mengerti, lanjut</button></div></div>
+
+<div id="scr-jeda" class="scr" hidden><div class="panel"><h2>Jeda</h2><button class="utama" data-act="lanjut">Lanjut main</button><button data-act="buku">Buku monster</button><button data-act="ulang">Ulangi peta</button><button data-act="suara">Suara: nyala</button><button data-act="peta">Keluar ke pilih peta</button></div></div>
+
+<div id="scr-akhir" class="scr" hidden><div class="panel"><h2 id="mT"></h2><div id="mS" class="stars"></div><p id="mP"></p><button id="nextMap" class="utama" data-act="berikut">Peta berikutnya</button><button data-act="ulang">Main lagi</button><button data-act="peta">Pilih peta</button></div></div>
+</div></div></main>
+
+<section id="aset"><div class="in"><h2>Aset orisinal game ini</h2>
+<p>Tujuh belas karakter, tiap frame 48×32 piksel, semuanya digambar lewat kode di aset.js.</p>
+<div id="poses" role="group" aria-label="Pilih animasi"><button id="p-idle" data-p="idle" aria-pressed="false">Diam</button><button id="p-walk" data-p="walk" aria-pressed="true">Jalan</button><button id="p-attack" data-p="attack" aria-pressed="false">Serang</button><button id="p-die" data-p="die" aria-pressed="false">Mati</button></div>
+<div id="cast"></div><div id="towers"></div></div></section>
+<section id="tiles"><div class="in"><h2 id="tileT">Peta disusun dari potongan kecil</h2>
+<p>Ada <b id="nC"></b> kotak di peta, tapi gambarnya cuma <b id="nT"></b> potongan 16×16 piksel. Angka di bawah tiap potongan menunjukkan berapa kali dipakai. Tekan salah satu untuk melihat letaknya.</p>
+<div id="susun"><canvas id="peta" width="960" height="672"></canvas><div id="set"></div></div></div></section>
+<script src="aset.js"></script><script src="game.js"></script>
+</body></html>
