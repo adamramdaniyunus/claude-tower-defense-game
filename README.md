@@ -26,6 +26,7 @@ Buka `index.html` di browser. Tidak perlu instal apa pun.
 - 4 menara dengan 3 tingkat, dan 6 combo antar menara
 - 2 pahlawan dengan combo Badai Api dan Ledakan Bara
 - 13 jenis monster, lengkap dengan buku monster
+- 6 combo musuh di tingkat Normal dan Sulit
 
 ## Isi folder
 

@@ -5,7 +5,7 @@
 /* ============ 1. ANGKA PERMAINAN: ubah di sini ============ */
 const T=16,COLS=30,ROWS=21,K=3;                // ukuran tile, ukuran peta, skala gambar
 const START_LIVES=20;
-const LEVEL_SULIT={mudah:{name:'Mudah',hp:1,gold:280},normal:{name:'Normal',hp:1.7,gold:230},sulit:{name:'Sulit',hp:2.9,gold:230}};
+const LEVEL_SULIT={mudah:{name:'Mudah',tanpaKombo:1,hp:1,gold:280},normal:{name:'Normal',hp:1.95,gold:230},sulit:{name:'Sulit',hp:2.9,gold:230}};
 const TOWERS={
   pemanah:{name:'Pemanah',cost:70,desc:'Cepat, bisa kena kelelawar',range:62,rate:.8,dmg:[7,12,20]},
   barak:{name:'Barak',cost:70,desc:'3 prajurit menahan musuh',range:46,rate:1,dmg:[4,7,11],hp:[45,75,120]},
@@ -35,6 +35,16 @@ const COMBO={
   'meriam+penyihir':{id:'beku',name:'Bom Beku',desc:'Ledakan memperlambat musuh. Golem yang beku jadi retak.',warna:'#7fd4ff',lawan:'golem'},
   'barak+penyihir':{id:'perisai',name:'Perisai Sihir',desc:'Prajurit punya perisai yang pulih sendiri.',warna:'#8fa8ff',lawan:'goblin'},
   'barak+meriam':{id:'bom',name:'Prajurit Bom',desc:'Setiap tebasan ketiga meledak, begitu juga prajurit yang tumbang.',warna:'#ffd65c',lawan:'kerangka'}};
+// Combo musuh: dua monster yang berjalan berdekatan saling menguatkan sampai salah satunya mati atau dipisahkan angin.
+const JARAK_MUSUH=44;                          // jarak untuk terhubung; putus kalau lebih dari 70
+const KOMBO_MUSUH={
+  'dukun+tameng':{id:'benteng',name:'Benteng Roh',desc:'Tameng yang pecah pulih lagi, dan dukun terlindung di baliknya.',lawan:'Pecahkan tamengnya dengan ledakan, atau pisahkan dengan angin Raka.',warna:'#7be04f'},
+  'goblin+serigala':{id:'penunggang',name:'Goblin Penunggang',desc:'Goblin menunggangi serigala dan melompati semua prajurit.',lawan:'Tembak serigalanya. Goblin jatuh dan bisa ditahan lagi.',warna:'#fff36b'},
+  'hantu+kerangka':{id:'arwah',name:'Kutukan Arwah',desc:'Kerangka terus bangkit selama hantunya masih ada.',lawan:'Kalahkan hantunya dengan sihir, atau bakar tulangnya.',warna:'#c9d8ff'},
+  'golem+troll':{id:'kulit',name:'Kulit Batu',desc:'Troll jadi sekeras batu, dan golem ikut pulih.',lawan:'Pisahkan dengan angin Raka, atau pakai Penyihir dan api.',warna:'#4fd0c0'},
+  'kelelawar+lendir':{id:'hujan',name:'Hujan Lendir',desc:'Kelelawar mengangkut lendir. Menara yang dilewati menembak lebih lambat.',lawan:'Jatuhkan kelelawarnya dengan Pemanah atau Laras.',warna:'#58d0c0'},
+  'orc+zirah':{id:'barisan',name:'Barisan Perang',desc:'Berjalan lebih cepat, memukul lebih keras, dan orc ikut terlindung.',lawan:'Bekukan atau tahan mereka, lalu serang dengan sihir.',warna:'#ff6b5c'}};
+const kombo=(a,b)=>KOMBO_MUSUH[[a,b].sort().join('+')];
 const comboOf=(a,b)=>COMBO[[a,b].sort().join('+')];
 const BUKU={
   lendir:['Lemah, tapi datang bergerombol.','Meriam'],orc:['Prajurit biasa.','Menara apa saja'],serigala:['Lari sangat cepat.','Barak untuk menahannya'],
@@ -55,15 +65,15 @@ const MAPS=[
   {name:'Lembah Hijau',mood:'lembah',paths:[[[-1,4],[8,4],[8,9],[3,9],[3,15],[14,15],[14,4],[21,4],[21,14],[31,14]]],
    plots:[[1,5],[4,5],[9,3],[9,7],[5,10],[0,11],[6,12],[10,12],[11,8],[11,5],[15,1],[16,5],[15,10],[18,8],[18,12],[22,7],[24,11],[23,15],[8,16]],
    water:(c,r)=>(c>=25&&r<=6)||(c>=26&&r<=8),hero:[[8,7],[5,9]],
-   waves:[[['lendir',9,1.2,0]],[['orc',8,1.5,0],['lendir',7,.9,8]],[['kerangka',10,1.1,0],['kelelawar',6,1.1,7]],[['tameng',5,2,0],['lendir',18,.5,4]],[['orc',12,.9,0],['kelelawar',12,.8,6]],[['goblin',7,1.6,0],['orc',10,.9,5],['dukun',2,3,8]],[['kerangka',18,.6,0],['zirah',7,1.7,6]],[['tameng',9,1.4,0],['serigala',12,.8,6],['kelelawar',12,.7,12]],[['hantu',5,2,0],['lendir',26,.35,4],['goblin',9,1.1,8],['zirah',6,1.5,12]],[['orc',12,.8,0],['bos',1,1,9],['tameng',8,1.4,10],['kerangka',16,.7,14],['kelelawar',12,.7,20]]]},
-  {name:'Gurun Merah',mood:'gurun',paths:[[[-1,15],[5,15],[5,4],[12,4],[12,14],[19,14],[19,5],[26,5],[26,12],[31,12]]],
+   waves:[[['lendir',9,1.2,0]],[['orc',8,1.5,0],['lendir',7,.9,8]],[['kerangka',10,1.1,0],['kelelawar',6,1.1,7]],[['lendir',12,1.1,0],['kelelawar',9,1.4,0],['tameng',4,2,8]],[['orc',12,1.1,0],['zirah',6,2.2,0]],[['goblin',8,1.5,0],['serigala',8,1.5,0],['dukun',2,3,8]],[['kerangka',18,.6,0],['hantu',5,2.1,0],['zirah',5,1.7,9]],[['tameng',9,1.5,0],['dukun',5,2.6,0],['kelelawar',12,.7,12]],[['hantu',6,1.6,0],['kerangka',14,.7,0],['goblin',9,1.2,10],['serigala',9,1.2,10]],[['orc',14,.8,0],['zirah',10,1.1,0],['bos',1,1,9],['tameng',7,1.4,11],['dukun',4,2.4,11],['lendir',14,.8,18],['kelelawar',14,.8,18]]]},
+  {name:'Gurun Merah',keras:.9,mood:'gurun',paths:[[[-1,15],[5,15],[5,4],[12,4],[12,14],[19,14],[19,5],[26,5],[26,12],[31,12]]],
    plots:[[2,12],[2,8],[2,5],[6,5],[6,9],[6,13],[9,6],[9,10],[7,1],[13,6],[13,10],[16,7],[16,11],[14,15],[20,7],[20,11],[21,2],[23,7],[23,10],[27,8],[27,13]],
    water:(c,r)=>r>=17&&c<=9,hero:[[5,10],[5,7]],
-   waves:[[['serigala',8,1.2,0]],[['kerangka',12,1,0],['serigala',7,.9,8]],[['goblin',9,1.3,0],['kelelawar',8,1,7]],[['troll',3,4,0],['orc',12,.9,3]],[['golem',2,6,0],['serigala',16,.5,4]],[['kelelawar',18,.6,0],['tameng',8,1.3,5],['dukun',3,3,9]],[['kerangka',26,.45,0],['goblin',10,1,8]],[['troll',6,2.4,0],['zirah',8,1.4,6],['dukun',3,2,8]],[['golem',4,3.5,0],['serigala',18,.45,6],['hantu',6,1.6,10]],[['goblin',12,.8,0],['bos',1,1,8],['troll',4,3,10],['golem',3,4,12],['kerangka',18,.6,16]]]},
-  {name:'Puncak Salju',mood:'salju',paths:[[[-1,4],[9,4],[9,10],[16,10],[16,5],[23,5],[23,13],[31,13]],[[-1,16],[9,16],[9,10],[16,10],[16,5],[23,5],[23,13],[31,13]]],
+   waves:[[['serigala',8,1.2,0]],[['kerangka',12,1,0],['serigala',7,.9,8]],[['goblin',9,1.3,0],['serigala',9,1.3,0]],[['troll',3,4,0],['orc',12,.9,3]],[['golem',3,4,0],['troll',3,4,0]],[['kelelawar',16,.8,0],['lendir',16,.8,0],['tameng',7,1.4,6],['dukun',4,2.4,6]],[['kerangka',24,.5,0],['hantu',7,1.7,0]],[['orc',14,.8,0],['zirah',9,1.2,0],['goblin',9,1.1,9],['serigala',9,1.1,9]],[['golem',5,3,0],['troll',5,3,0],['hantu',6,1.6,10],['kerangka',12,.8,10]],[['goblin',12,.9,0],['serigala',12,.9,0],['bos',1,1,8],['troll',4,3,10],['golem',4,3,10],['orc',12,.8,16],['zirah',7,1.4,16]]]},
+  {name:'Puncak Salju',keras:.75,mood:'salju',paths:[[[-1,4],[9,4],[9,10],[16,10],[16,5],[23,5],[23,13],[31,13]],[[-1,16],[9,16],[9,10],[16,10],[16,5],[23,5],[23,13],[31,13]]],
    plots:[[2,5],[5,5],[2,13],[5,13],[6,8],[6,11],[10,3],[10,6],[13,6],[10,11],[13,11],[17,6],[17,9],[20,7],[20,10],[18,2],[24,9],[24,14],[27,10]],
    water:(c,r)=>c>=12&&c<=19&&r>=14&&r<=17,hero:[[11,10],[9,8]],
-   waves:[[['kerangka',12,1,0]],[['serigala',14,.8,0],['lendir',12,.6,6]],[['hantu',7,1.6,0],['orc',12,.8,5]],[['golem',3,4,0],['kelelawar',12,.7,5]],[['tameng',12,1,0],['dukun',3,3,4]],[['troll',5,2.6,0],['kelelawar',18,.5,5],['goblin',8,1.1,8]],[['hantu',12,1,0],['kerangka',24,.45,6]],[['golem',5,2.8,0],['serigala',22,.4,6],['dukun',4,2,8]],[['troll',7,2,0],['tameng',12,.9,6],['hantu',8,1.2,12]],[['zirah',8,1.2,0],['bos',2,12,8],['golem',4,3,8],['hantu',10,1,12],['goblin',10,1,16],['kelelawar',16,.6,20]]]}];
+   waves:[[['kerangka',12,1,0]],[['serigala',14,.8,0],['lendir',12,.6,6]],[['hantu',7,1.6,0],['kerangka',12,.9,0]],[['golem',3,4,0],['kelelawar',12,.9,4],['lendir',12,.9,4]],[['tameng',12,1.1,0],['dukun',6,2.2,0]],[['troll',4,3,0],['golem',4,3,0],['goblin',8,1.1,8],['serigala',8,1.1,8]],[['hantu',12,1,0],['kerangka',22,.5,0]],[['orc',18,.7,0],['zirah',12,1,0],['kelelawar',14,.8,8],['lendir',14,.8,8]],[['troll',6,2.2,0],['golem',6,2.2,0],['tameng',10,1.1,8],['dukun',5,2.2,8]],[['zirah',10,1.1,0],['orc',12,.9,0],['bos',2,12,8],['golem',4,3,8],['troll',4,3,8],['hantu',8,1.2,14],['kerangka',14,.7,14],['goblin',10,1,18],['serigala',10,1,18]]]}];
 
 const $=i=>document.getElementById(i),mk=ASET.mk;
 const put=(c,img,...a)=>{const q=c.getContext('2d');q.clearRect(0,0,c.width,c.height);q.drawImage(img,...(a.length?a:[0,0]))};
@@ -104,13 +114,13 @@ let actx,sound=true;
 function beep(f,d=.08,type='square',v=.03,to=f){if(!sound||!actx||G.demo)return;const o=actx.createOscillator(),g=actx.createGain(),t=actx.currentTime;o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(Math.max(30,to),t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(actx.destination);o.start();o.stop(t+d)}
 let sayT=0;const say=(s,t=2.2)=>{if(G.demo)return;$('say').textContent=s;sayT=t};
 
-function spawn(type){kenalkan(type);const f=FOES[type],ox=(Math.random()-.5)*12,oy=(Math.random()-.5)*10,path=G.lane++%M.px.length,hp=Math.round(f.hp*LEVEL_SULIT[diff].hp),p=M.px[path][0];
-  const sh=f.sh?Math.round(f.sh*LEVEL_SULIT[diff].hp):0;
+function spawn(type,lane){kenalkan(type);const f=FOES[type],ox=(Math.random()-.5)*12,oy=(Math.random()-.5)*10,path=(lane??G.lane++)%M.px.length,hp=Math.round(f.hp*LEVEL_SULIT[diff].hp*(M.keras||1)),p=M.px[path][0];
+  const sh=f.sh?Math.round(f.sh*LEVEL_SULIT[diff].hp*(M.keras||1)):0;
   G.foes.push({type,...f,sc:f.sc||(f.big?1.6:1),hp,max:hp,sh,shMax:sh,slow:0,mark:0,down:0,path,seg:1,ox,oy,x:p[0]+ox,y:p[1]+oy,left:false,t:Math.random()*9,hit:0,cd:0,hc:2,gone:0})}
 const canCall=()=>!G.over&&G.wave<M.waves.length&&(!G.running||!G.queue.length);
 function nextWave(){if(!canCall())return;
   const bonus=G.running?25:Math.ceil(G.timer||0);G.timer=null;if(bonus){G.gold+=bonus;puff(20,M.px[0][0][1],'#ffd65c',10)}
-  M.waves[G.wave].forEach(([ty,n,gap,at])=>{for(let i=0;i<n;i++)G.queue.push({ty,at:G.time+at+i*gap})});
+  M.waves[G.wave].forEach(([ty,n,gap,at])=>{for(let i=0;i<n;i++)G.queue.push({ty,at:G.time+at+i*gap,lane:i})});
   G.wave++;G.running=true;say(G.wave===M.waves.length?'Gelombang terakhir: Raja Orc datang!':bonus?'Dipanggil lebih awal, +'+bonus+' emas':'Gelombang '+G.wave);beep(220,.35,'sawtooth',.04,330);ui()}
 function nearRoad(t){let best=null;for(const P of M.px)for(let i=0;i<P.length-1;i++){const [a,b]=P[i],[c,d]=P[i+1],L=(c-a)**2+(d-b)**2,u=Math.max(0,Math.min(1,((t.x-a)*(c-a)+(t.y-b)*(d-b))/L)),p={x:a+u*(c-a),y:b+u*(d-b)};if(!best||dist(p,t)<dist(best,t))best=p}return best}
 const SLOT=[[-8,-3],[8,-3],[0,6]];              // posisi 3 prajurit di sekitar bendera
@@ -129,13 +139,14 @@ const text=(s,x,y,col='#ffd65c')=>G.fx.push({k:'txt',s,x,y,col,vx:0,vy:-14,l:.9,
 const corpse=(o,type)=>G.dead.push({type,x:o.x,y:o.y,left:o.left,l:1.1,sc:o.sc||1});
 function hurt(e,dmg,o={}){if(e.hp<=0)return;
   const panas=o.boom||o.burn;
-  if(e.down){if(!panas)return;e.down=0;e.hp=0}                 // tulang yang tergeletak hancur oleh ledakan atau api
+  if(e.down){if(e.kom==='arwah'?!o.burn:!panas)return;e.down=0;e.hp=0}                 // tulang yang tergeletak hancur oleh ledakan atau api
   else{
     if(e.hantu&&!o.magic)dmg*=.08;
-    if(e.batu&&e.slow>0)dmg*=1.8;else if(!o.magic)dmg*=1-e.armor;
+    if(e.batu&&e.slow>0)dmg*=1.8;else if(!o.magic)dmg*=1-armorOf(e);
+    if(e.kom==='benteng'&&e.type==='dukun'&&e.mate.sh>0)dmg*=.35;
     if(e.sh>0&&!o.burn){e.sh-=dmg*(o.boom?3:o.arrow?.35:1);e.hit=.09;if(e.sh<=0){e.sh=0;text('Tameng pecah!',e.x,e.y-24,'#c3cedb');puff(e.x+6,e.y-8,'#9a6a3c',12)}return}
     e.hp-=dmg}
-  if(e.hp<=0&&e.bangkit&&!panas){e.bangkit=0;e.down=2.2;e.hp=e.max*.5;e.burn=0;puff(e.x,e.y-4,'#fff8e8',8);return}
+  if(e.hp<=0&&e.type==='kerangka'&&(e.kom==='arwah'?!o.burn:e.bangkit&&!panas)){e.bangkit=0;e.down=e.kom==='arwah'?1.5:2.2;e.hp=e.max*.5;e.burn=0;puff(e.x,e.y-4,'#fff8e8',8);return}
   if(!o.diam)e.hit=.09;
   if(e.hp<=0){G.gold+=e.gold;corpse(e,e.type);text('+'+e.gold,e.x,e.y-16);beep(180,.09,'triangle',.05,70);
     for(const h of G.heroes)if(o.hero===h||(!h.dead&&dist(h,e)<46)){h.xp+=o.hero===h?2:1;while(h.lv<4&&h.xp>=HERO.xp[h.lv+1])heroUp(h)}}}
@@ -170,11 +181,27 @@ function stepJurus(dt){autoJurus(dt);
     if(!w.fire&&G.fires.some(f=>dist(f,w)<f.r+8)){w.fire=true;w.l+=JURUS.badai.lama;combo('Badai Api!',w.x,w.y);puff(w.x,w.y-10,'#ffd65c',18)}
     if(w.fire&&(w.drop-=dt)<=0){w.drop=.45;addFire(w.x,w.y,11,2.4)}
     w.tick-=dt;const hit=w.tick<=0;if(hit)w.tick=.25;
-    for(const e of G.foes)if(dist(e,w)<(w.fire?23:17)){pushBack(e,JURUS.angin.dorong*dt*(e.big?.35:1));
+    for(const e of G.foes)if(dist(e,w)<(w.fire?23:17)){if(e.mate){text('Terpisah!',e.x,e.y-26,'#cfeefa');pisah(e,5)}pushBack(e,JURUS.angin.dorong*dt*(e.big?.35:1));
       if(hit)hurt(e,JURUS.angin.dmg[raka().lv]*.25*(w.fire?JURUS.badai.kali:1),{magic:1,hero:raka()});if(w.fire){ignite(e,3.5);if(e.down)hurt(e,1,{burn:1,hero:laras()})}}}
   G.winds=G.winds.filter(w=>w.l>0);
   for(const e of G.foes)if(e.burn>0){e.burn-=dt;e.bt=(e.bt||0)-dt;if(e.bt<=0){e.bt=.4;hurt(e,e.bd*.4,{magic:1,burn:1,hero:laras(),diam:1});G.fx.push({k:'dot',x:e.x+(Math.random()-.5)*8,y:e.y-8,vx:0,vy:-34,l:.4,m:.4,col:'#ff7a3d'})}}}
 function boom(x,y,r,dmg,o={}){G.fx.push({k:'boom',x,y,r,l:.3,m:.3,vx:0,vy:0,es:o.beku});beep(110,.25,'sawtooth',.05,35);G.foes.forEach(e=>{if(!e.fly&&dist(e,{x,y})<r+4){if(o.beku)e.slow=2.6;hurt(e,dmg,{boom:1,hero:o.hero})}})}
+/* --- combo musuh: menghubungkan dan memisahkan monster --- */
+function gabung(a,b){const k=kombo(a.type,b.type);a.mate=b;b.mate=a;a.kom=b.kom=k.id;a.komW=b.komW=k.warna;
+  const z=t=>a.type===t?a:b;
+  if(k.id==='penunggang'){z('goblin').bonceng=true;a.lompat=b.lompat=true}
+  if(k.id==='hujan'){z('lendir').bonceng=true;z('lendir').fly=1}
+  G.troops.forEach(s=>{if((s.foe===a||s.foe===b)&&(s.foe.lompat||s.foe.fly))s.foe=null});
+  G.cap??={};if(!(G.time-G.cap[k.id]<7)){G.cap[k.id]=G.time;text(k.name+'!',a.x,a.y-28,k.warna)}
+  kenalkan('c:'+k.id)}
+function pisah(e,t=0){const o=e.mate;for(const a of[e,o]){if(!a)continue;if(a.kom==='hujan'&&a.type==='lendir')a.fly=0;a.mate=a.kom=null;a.bonceng=a.lompat=false;a.putus=t}}
+function stepKombo(dt){
+  for(const e of G.foes){if(e.putus>0)e.putus-=dt;const m=e.mate;if(m&&(m.hp<=0||m.gone||dist(e,m)>70))pisah(e,1)}
+  if(LEVEL_SULIT[diff].tanpaKombo||(G.tK=(G.tK||0)-dt)>0)return;G.tK=.25;
+  for(const e of G.foes){if(e.mate||e.putus>0||e.down||e.x<4||e.busy)continue;let b=null,bs=JARAK_MUSUH;
+    for(const o of G.foes)if(!o.mate&&!(o.putus>0)&&!o.down&&o.x>=4&&!o.busy&&kombo(e.type,o.type)){const d=dist(e,o);if(d<bs){bs=d;b=o}}
+    if(b)gabung(e,b)}}
+const armorOf=e=>e.kom==='kulit'&&e.type==='troll'?.55:e.kom==='barisan'?Math.max(.35,e.armor):e.armor;
 /* --- prajurit terluka, tumbang, dan efek combo barak --- */
 function hitTroop(s,d){if(s.dead)return;s.hit=.09;s.shT=3;if(s.sh>0){const a=Math.min(s.sh,d);s.sh-=a;d-=a;if(s.sh<=0)puff(s.x,s.y-8,'#8fa8ff',8)}s.hp-=d;
   if(s.hp<=0){const bom=s.home?.combo?.id==='bom';s.dead=s.hero?16:bom?5:9;s.foe=null;s.march=false;corpse(s,s.art);if(s.hero)say(s.name+' tumbang, kembali 16 detik lagi');if(bom)boom(s.x,s.y,28,35+s.home.lv*25)}}
@@ -190,15 +217,21 @@ function moveHero(h,x,y){const p=nearRoad({x,y});h.hx=Math.max(8,Math.min(COLS*T
 /* ============ 4. LOGIKA TIAP FRAME ============ */
 function step(dt){
   G.time+=dt;G.cdM=Math.max(0,G.cdM-dt);G.cdR=Math.max(0,G.cdR-dt);stepJurus(dt);
-  G.queue=G.queue.filter(q=>q.at>G.time||(spawn(q.ty),false));
+  G.queue=G.queue.filter(q=>q.at>G.time||(spawn(q.ty,q.lane),false));
+  stepKombo(dt);
   for(const e of G.foes){e.hit-=dt;e.cd-=dt;e.act=Math.max(0,(e.act||0)-dt);e.slow-=dt;e.mark-=dt;
     if(e.down){e.down-=dt;if(e.down<=0){e.down=0;puff(e.x,e.y-6,'#fff8e8',6);text('Bangkit!',e.x,e.y-22,'#fff8e8')}continue}
     if(e.pulih&&e.hp<e.max&&!(e.burn>0)&&e.mark<=0){e.hp=Math.min(e.max,e.hp+e.max*e.pulih*dt);if((e.pt=(e.pt||0)-dt)<=0){e.pt=1;G.fx.push({k:'plus',x:e.x,y:e.y-26,vx:0,vy:-14,l:.6,m:.6})}}
     if(e.heal&&(e.hc-=dt)<=0){const f=G.foes.filter(o=>o!==e&&o.hp<o.max&&dist(o,e)<44);if(f.length){e.hc=3;e.act=.4;f.forEach(o=>{o.hp=Math.min(o.max,o.hp+e.heal);G.fx.push({k:'plus',x:o.x,y:o.y-14,vx:0,vy:-16,l:.7,m:.7})})}else e.hc=.5}
+    // efek combo musuh yang berjalan terus
+    if(e.kom==='benteng'&&e.shMax&&e.hp>0)e.sh=Math.min(e.shMax,e.sh+e.shMax*.09*dt);
+    if(e.kom==='kulit'&&e.batu&&!(e.burn>0))e.hp=Math.min(e.max,e.hp+e.max*.015*dt);
+    if(e.kom==='hujan'&&e.type==='kelelawar')for(const t of G.towers)if(dist(t,e)<46)t.lengket=1.5;
+    if(e.bonceng){const m=e.mate;e.x=m.x;e.y=m.y;e.path=m.path;e.seg=Math.min(m.seg,M.px[m.path].length-1);e.left=m.left;e.t+=dt;e.busy=false;continue}
     const by=G.troops.filter(s=>s.foe===e&&!s.dead&&dist(s,e)<24);
     e.busy=by.length>0&&!e.fly;
-    if(e.busy){const s=by[0];e.left=s.x<e.x;if(e.cd<=0&&dist(s,e)<19){e.cd=1.1;e.act=.4;if(e.bom){e.hp=0;corpse(e,e.type);G.fx.push({k:'boom',x:e.x,y:e.y,r:28,l:.3,m:.3,vx:0,vy:0});beep(110,.25,'sawtooth',.05,35);G.troops.forEach(o=>{if(dist(o,e)<30)hitTroop(o,e.dmg)})}else hitTroop(s,e.dmg)}}
-    else{e.t+=dt;const P=M.px[e.path],p=P[e.seg],dx=p[0]+e.ox-e.x,dy=p[1]+e.oy-e.y,d=Math.hypot(dx,dy),m=e.speed*(e.slow>0?.45:1)*dt;
+    if(e.busy){const s=by[0];e.left=s.x<e.x;if(e.cd<=0&&dist(s,e)<19){e.cd=1.1;e.act=.4;if(e.bom){e.hp=0;corpse(e,e.type);G.fx.push({k:'boom',x:e.x,y:e.y,r:28,l:.3,m:.3,vx:0,vy:0});beep(110,.25,'sawtooth',.05,35);G.troops.forEach(o=>{if(dist(o,e)<30)hitTroop(o,e.dmg)})}else hitTroop(s,e.dmg*(e.kom==='barisan'?1.5:1))}}
+    else{e.t+=dt;const P=M.px[e.path],p=P[e.seg],dx=p[0]+e.ox-e.x,dy=p[1]+e.oy-e.y,d=Math.hypot(dx,dy),m=(e.mate&&!e.mate.down?Math.max(e.speed,e.mate.speed)*(e.kom==='barisan'?1.2:1):e.speed)*(e.slow>0?.45:1)*dt;
       if(Math.abs(dx)>1)e.left=dx<0;
       if(d<=m){e.seg++;if(e.seg>=P.length){e.gone=1;if(!G.demo)G.lives=Math.max(0,G.lives-(e.lives||1));beep(140,.3,'square',.05,60)}}else{e.x+=dx/d*m;e.y+=dy/d*m}}}
   G.foes=G.foes.filter(e=>e.hp>0&&!e.gone);
@@ -210,7 +243,7 @@ function step(dt){
     const post={x:s.hx,y:s.hy};
     if(s.home){const p=s.home.combo?.id==='perisai'?s.max*.55:0;s.shT=(s.shT||0)-dt;if(!p)s.sh=0;else if(s.shT<=0)s.sh=Math.min(p,(s.sh||0)+p*dt*.7)}
     if(s.foe&&(s.foe.down||s.foe.hp<=0||s.foe.gone||dist(s.foe,post)>60))s.foe=null;
-    if(!s.foe&&!s.march){let b=null,bs=1e9;for(const e of G.foes){if(e.fly||e.hantu||e.down)continue;const d=dist(e,post);if(d<(s.range?20:TOWERS.barak.range)){const sc=d+60*G.troops.filter(o=>o.foe===e).length;if(sc<bs){bs=sc;b=e}}}s.foe=b}
+    if(!s.foe&&!s.march){let b=null,bs=1e9;for(const e of G.foes){if(e.fly||e.hantu||e.lompat||e.down)continue;const d=dist(e,post);if(d<(s.range?20:TOWERS.barak.range)){const sc=d+60*G.troops.filter(o=>o.foe===e).length;if(sc<bs){bs=sc;b=e}}}s.foe=b}
     let gx=s.hx,gy=s.hy;if(s.foe){gx=s.foe.x+(s.x<s.foe.x?-14:14)*(s.foe.big?1.3:1);gy=s.foe.y+1}
     const dx=gx-s.x,dy=gy-s.y,d=Math.hypot(dx,dy);
     if(d>1.5){const m=Math.min(d,(s.hero?56:42)*dt);s.x+=dx/d*m;s.y+=dy/d*m;s.t+=dt;s.left=dx<0;s.moving=true}else s.march=false;
@@ -220,7 +253,7 @@ function step(dt){
       if(s.range&&!s.moving&&s.cd<=0){let b=null,bs=1e9;for(const e of G.foes){if(e.down||dist(e,s)>s.range)continue;const p=M.px[e.path][e.seg],sc=M.rest[e.path][e.seg]+Math.hypot(p[0]-e.x,p[1]-e.y)+(e.burn>0?60:0);if(sc<bs){bs=sc;b=e}}
         if(b){s.cd=1.05;s.act=.4;s.left=b.x<s.x;G.shots.push({k:'panahapi',x:s.x,y:s.y-9,dmg:s.dmg,foe:b,by:s});beep(820,.07,'triangle',.025,420)}}}}
   G.troops=G.troops.filter(s=>s.art!=='relawan'||(s.life>0&&!s.dead));
-  for(const t of G.towers){t.cd-=dt;t.kick=Math.max(0,(t.kick||0)-dt);if(t.type==='barak'||t.cd>0)continue;const d=TOWERS[t.type],R=d.range+t.lv*6;
+  for(const t of G.towers){t.cd-=dt*(t.lengket>0?.5:1);t.lengket=(t.lengket||0)-dt;t.kick=Math.max(0,(t.kick||0)-dt);if(t.type==='barak'||t.cd>0)continue;const d=TOWERS[t.type],R=d.range+t.lv*6;
     let b=null,bs=1e9;for(const e of G.foes){if(e.down||(t.type==='meriam'&&(e.fly||e.hantu))||(t.type==='pemanah'&&e.hantu&&t.combo?.id!=='sihir')||dist(e,t)>R)continue;const p=M.px[e.path][e.seg],sc=M.rest[e.path][e.seg]+Math.hypot(p[0]-e.x,p[1]-e.y)-(t.combo?.id==='tandai'&&e.mark>0?2e3:0);if(sc<bs){bs=sc;b=e}}
     if(!b)continue;t.cd=d.rate;t.kick=.12;const o={k:t.type,x:t.x,y:t.y-(t.type==='penyihir'?30:20),dmg:d.dmg[t.lv],foe:b},ci=t.combo?.id;
     if(t.type==='pemanah'){o.sihir=ci==='sihir';o.led=ci==='ledak'&&(t.n=(t.n||0)+1)%4===0;o.tandai=ci==='tandai'}else if(t.type==='meriam')o.beku=ci==='beku';
@@ -291,8 +324,11 @@ function draw(){
   if(!sel&&G.sel>=0&&TOWERS[G.prev]){const [c,r]=M.plots[G.sel];L.push([(r+1)*T+11,()=>{x.globalAlpha=.65;x.drawImage(ASET.tower[G.prev][0],c*T,(r+1)*T-33);x.globalAlpha=1}])}
   if(sel?.rally)L.push([sel.rally.y-1,()=>x.drawImage(ASET.icon.bendera,sel.rally.x-2,sel.rally.y-12)]);
   L.push([M.exit+15,()=>x.drawImage(ASET.gerbang,COLS*T-27,M.exit-33)]);
-  G.towers.forEach(t=>L.push([t.y+11,()=>x.drawImage(ASET.tower[t.type][t.lv],t.x-16,t.y-33+(t.kick>0?1:0))]));
-  G.foes.forEach(e=>L.push([e.y+(e.fly?30:0),()=>{const A=ASET.char[e.type==='tameng'&&e.sh<=0?'orc':e.type],s=e.sc,h=e.fly?6+Math.sin(e.t*5)*2:e.hantu?3+Math.sin(e.t*3)*2:0,Y=e.y+1-h;shadow(e.x,e.y,7*s);
+  // garis merah berdenyut antara monster yang terhubung
+  G.foes.forEach(e=>{if(!e.mate||e.bonceng||e.mate.bonceng||e.x>e.mate.x)return;x.globalAlpha=.55+Math.sin(G.time*8)*.25;x.strokeStyle='#8f1420';x.lineWidth=4;x.beginPath();x.moveTo(e.x,e.y);x.lineTo(e.mate.x,e.mate.y);x.stroke();x.strokeStyle=e.komW;x.lineWidth=1.6;x.stroke();x.globalAlpha=1});
+  G.foes.forEach(e=>{if(!e.mate||e.bonceng)return;x.strokeStyle='#8f1420';x.lineWidth=3;x.beginPath();x.ellipse(e.x,e.y,9*e.sc,4*e.sc,0,0,7);x.stroke();x.strokeStyle=e.komW;x.lineWidth=1.3;x.stroke()});
+  G.towers.forEach(t=>L.push([t.y+11,()=>{const im=ASET.tower[t.type][t.lv],a=t.x-16,b=t.y-33+(t.kick>0?1:0);x.drawImage(im,a,b);if(t.lengket>0){x.globalAlpha=.45;x.drawImage(ASET.flash(im,'#58d0c0'),a,b);x.globalAlpha=1;x.fillStyle='#2f9a92';[[6,20,3],[14,15,5],[22,22,4]].forEach(([u,v,h])=>x.fillRect(a+u,b+v,3,h+Math.sin(G.time*3+u)*1.5))}}]));
+  G.foes.forEach(e=>L.push([e.y+(e.fly?30:0)+(e.bonceng?1:0),()=>{const A=ASET.char[e.type==='tameng'&&e.sh<=0?'orc':e.type],s=e.sc,h=e.bonceng?(e.type==='goblin'?11:2+Math.sin((e.mate?.t||0)*5)*2):e.fly?(e.kom==='hujan'?15:6)+Math.sin(e.t*5)*2:e.hantu?3+Math.sin(e.t*3)*2:0,Y=e.y+1-h;shadow(e.x,e.y,7*s);
     if(e.down){x.globalAlpha=e.down<.5?.6+Math.sin(G.time*40)*.3:1;body(A.die[2],e.x,e.y+1,e.left,s);x.globalAlpha=1;return}
     const im=frame(A,e,!e.busy,e.fly?12:e.speed>35?12:7);if(e.hantu)x.globalAlpha=.8;body(im,e.x,Y,e.left,s,e.hit);x.globalAlpha=1;
     if(e.slow>0){x.globalAlpha=.5;body(ASET.flash(im,'#7fd4ff'),e.x,Y,e.left,s);x.globalAlpha=1}
@@ -330,16 +366,22 @@ let screen='menu',dari='menu';
 // Saat monster jenis baru muncul pertama kali, game berhenti dan pop-up tampil di tengah.
 // Yang sudah pernah dibaca disimpan di browser supaya tidak mengganggu lagi.
 let kenal=new Set(),antre=[],aimLama=null,bukaAt=0;
+const komboId=id=>Object.entries(KOMBO_MUSUH).find(([,k])=>k.id===id);
 try{kenal=new Set(JSON.parse(localStorage.getItem('penjaga-lembah-kenal'))||[])}catch{}
 function kenalkan(ty){if(G.demo||kenal.has(ty)||['lendir','orc'].includes(ty))return;kenal.add(ty);antre.push(ty);if(screen!=='baru')popup()}
-function popup(){const ty=antre[0],[a,b]=BUKU[ty],k=Object.entries(COMBO).find(([,c])=>c.lawan===ty);if(screen!=='baru')aimLama=G.aim;G.paused=true;show('baru');bukaAt=performance.now();
-  $('kN').textContent=ASET.NAMA[ty];$('kS').textContent=a;$('kL').textContent=b+'.';$('kM').dataset.n=ty;put($('kM'),ASET.char[ty].walk[0]);
+// satu monster, atau dua yang berdampingan untuk combo
+function gambarMonster(c,f){const n=c.dataset.n.split('+'),q=c.getContext('2d');q.clearRect(0,0,c.width,c.height);if(n.length<2)return q.drawImage(ASET.char[n[0]].walk[f],0,0);
+  const [a,b]=n.includes('goblin')?['serigala','goblin']:n.includes('lendir')?['lendir','kelelawar']:n,atas=n.includes('goblin')?[8,0,8,-10]:n.includes('lendir')?[8,2,8,-9]:[-3,0,21,0],y=c.height-32;
+  q.drawImage(ASET.char[a].walk[f],atas[0],atas[1]+y);q.drawImage(ASET.char[b].walk[f],atas[2],atas[3]+y)}
+function popup(){const ty=antre[0],kid=ty.startsWith('c:')&&komboId(ty.slice(2)),[a,b]=kid?[kid[1].desc,kid[1].lawan.replace(/\.$/,'')]:BUKU[ty],k=!kid&&Object.entries(COMBO).find(([,c])=>c.lawan===ty);if(screen!=='baru')aimLama=G.aim;G.paused=true;show('baru');bukaAt=performance.now();
+  $('kT').textContent=kid?'Combo musuh':'Monster baru';$('kN').textContent=kid?kid[1].name:ASET.NAMA[ty];$('kS').textContent=a;$('kL').textContent=b+'.';$('kM').dataset.n=kid?kid[0]:ty;$('kM').width=kid?64:48;$('kM').height=kid?44:32;gambarMonster($('kM'),0);
   $('kP').hidden=!k;if(k){$('kP').querySelectorAll('canvas').forEach((c,i)=>put(c,ASET.tower[k[0].split('+')[i]][1]));$('kC').textContent=k[1].name}
   $('kO').focus({preventScroll:true});beep(300,.4,'triangle',.06,620)}
 // jeda singkat supaya ketukan yang sedang berlangsung tidak langsung menutup pop-up
 function paham(){if(performance.now()-bukaAt<400)return;antre.shift();try{localStorage.setItem('penjaga-lembah-kenal',JSON.stringify([...kenal].filter(k=>!antre.includes(k))))}catch{}
   if(antre.length)return popup();G.paused=false;show(null);G.aim=aimLama;ui()}
 function isiBuku(){$('bukuC').innerHTML=Object.entries(COMBO).map(([k,c])=>`<li><span class="pasang">${k.split('+').map(t=>`<canvas width="32" height="48" data-t="${t}"></canvas>`).join('')}</span><span><b>${c.name}</b>${c.desc}<br><em>Ampuh melawan ${ASET.NAMA[c.lawan]}</em></span></li>`).join('');
+  $('bukuK').innerHTML=Object.entries(KOMBO_MUSUH).map(([k,c])=>`<li><canvas width="64" height="44" data-k="${k}"></canvas><span><b>${c.name}</b>${c.desc}<br><em>Lawan: ${c.lawan}</em></span></li>`).join('');$('bukuK').querySelectorAll('canvas').forEach(c=>{c.dataset.n=c.dataset.k;gambarMonster(c,0);delete c.dataset.n});
   $('bukuM').innerHTML=Object.entries(BUKU).map(([k,[a,b]])=>`<li><canvas width="48" height="32" data-n="${k}"></canvas><span><b>${ASET.NAMA[k]}</b>${a}<br><em>Lawan: ${b}</em></span></li>`).join('');
   $('scr-buku').querySelectorAll('[data-n]').forEach(c=>put(c,ASET.char[c.dataset.n].walk[0]));$('scr-buku').querySelectorAll('[data-t]').forEach(c=>put(c,ASET.tower[c.dataset.t][1]))}
 function show(s){screen=s;document.querySelectorAll('.scr').forEach(e=>e.hidden=e.id!=='scr-'+s);
@@ -478,7 +520,7 @@ let last=0,uiT=0;
 function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;
   if(G.demo)step(dt);else if(!G.paused&&!G.over)for(let i=0;i<G.speed;i++)if(!G.over&&!G.paused)step(dt);
   if(sayT>0&&(sayT-=dt)<=0)$('say').textContent='';
-  draw();drawCast(t);if(screen==='baru')put($('kM'),ASET.char[$('kM').dataset.n].walk[(t/150|0)%4]);if((uiT+=dt)>.1){uiT=0;ui()}requestAnimationFrame(loop)}
+  draw();drawCast(t);if(screen==='baru')gambarMonster($('kM'),(t/150|0)%4);if((uiT+=dt)>.1){uiT=0;ui()}requestAnimationFrame(loop)}
 // simpan keadaan saat halaman diperbarui; gelombang yang belum selesai diulang
 const HOT=self.claude?.hot,OLD={archer:'pemanah',barracks:'barak',mage:'penyihir',cannon:'meriam'};
 HOT?.snapshot?.(()=>G.demo||G.over?{d:diff}:{v:3,g:G.gold,l:G.lives,w:Math.max(0,G.wave-(G.running?1:0)),t:G.towers.map(t=>[t.i,t.type,t.lv,t.mate?t.mate.i:-1]),m:M.id,d:diff,x:G.heroes.map(h=>h.xp)});
@@ -488,6 +530,6 @@ function start(d){if(LEVEL_SULIT[d?.d])diff=d.d;
   else toMenu();
   requestAnimationFrame(loop)}
 // untuk coba-coba dari console browser: game.G.gold = 9999
-self.game={gantiPasangan,FOES,spawn,cam,setCam,zoom,toScreen,get G(){return G},get M(){return M},step,build,upgrade,nextWave,upCost,TOWERS,MAPS,openMap:play,moveHero,castFire,castWind,set diff(v){diff=v}};
+self.game={gabung,pisah,KOMBO_MUSUH,gantiPasangan,FOES,spawn,cam,setCam,zoom,toScreen,get G(){return G},get M(){return M},step,build,upgrade,nextWave,upCost,TOWERS,MAPS,openMap:play,moveHero,castFire,castWind,set diff(v){diff=v}};
 HOT?.ready?HOT.ready(start):start(HOT?.data);
 }

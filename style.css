@@ -97,7 +97,7 @@ main{padding:16px 16px 0;max-width:max(320px,min(1240px,calc((100dvh - 60px)*1.4
 #scr-buku ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:8px;width:min(100%,900px)}
 #scr-buku li{display:flex;gap:10px;align-items:center;background:#123527;border-radius:8px;padding:8px 10px;font-size:clamp(13px,1.6cqw,16px);line-height:1.3}
 #scr-buku li b{display:block;font-size:1.1em}#scr-buku em{font-style:normal;color:var(--gold)}
-#scr-buku canvas{flex:none;width:72px;height:48px}.pasang{display:flex;flex:none}#scr-buku .pasang canvas{width:32px}
+#scr-buku canvas{flex:none;width:72px;height:48px}#scr-buku #bukuK li{background:#5a1a1c}#scr-buku #bukuK canvas{width:96px;height:66px}.pasang{display:flex;flex:none}#scr-buku .pasang canvas{width:32px}
 #tip .kombo{margin-top:6px;padding-top:5px;border-top:2px solid #d9bf8e;color:#8f2a1a}#tip .kombo b{display:block;font-size:1.1em}
 
 /* pop-up monster baru */
