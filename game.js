@@ -284,13 +284,16 @@ function end(win){G.over=true;const st=win?G.lives>=18?3:G.lives>=9?2:1:0,k=M.id
 
 /* ============ 5. KAMERA DAN GAMBAR ============ */
 // zoom memakai skala piksel bulat (3, 4, 5, 6) supaya pixel art tetap tajam
-const cam={z:3,x:0,y:0},viewW=()=>COLS*T*K/cam.z,viewH=()=>ROWS*T*K/cam.z;
+const cam={z:3,x:0,y:0},viewW=()=>cv.width/cam.z,viewH=()=>cv.height/cam.z;
 const toScreen=(wx,wy)=>{const f=$('view').clientWidth/viewW();return[(wx-cam.x)*f,(wy-cam.y)*f]};
-const toWorld=(cx,cy)=>{const q=cv.getBoundingClientRect();return[cam.x+(cx-q.left)/q.width*viewW(),cam.y+(cy-q.top)/q.height*viewH()]};
+// titik sentuh ke koordinat kanvas; saat layar diputar lewat CSS, sumbunya ikut ditukar
+let putar=false;
+const lokal=(cx,cy)=>{const q=cv.getBoundingClientRect();return putar?[cy-q.top,q.right-cx]:[cx-q.left,cy-q.top]};
+const toWorld=(cx,cy)=>{const f=viewW()/cv.clientWidth,[a,b]=lokal(cx,cy);return[cam.x+a*f,cam.y+b*f]};
 function setCam(x,y,z=cam.z){cam.z=Math.max(3,Math.min(6,z));const r=v=>Math.round(v*cam.z)/cam.z;cam.x=r(Math.max(0,Math.min(COLS*T-viewW(),x)));cam.y=r(Math.max(0,Math.min(ROWS*T-viewH(),y)));
   if(!$('ring').hidden)closeRing();$('view').classList.toggle('dekat',cam.z>3);place()}
 // zoom dengan titik (cx,cy) di layar tetap di tempatnya
-function zoom(z,cx,cy){const q=cv.getBoundingClientRect();cx??=q.left+q.width/2;cy??=q.top+q.height/2;const [a,b]=toWorld(cx,cy);z=Math.max(3,Math.min(6,z));setCam(a-(cx-q.left)/q.width*COLS*T*K/z,b-(cy-q.top)/q.height*ROWS*T*K/z,z)}
+function zoom(z,cx,cy){const w=cv.clientWidth,h=cv.clientHeight,[u,v]=cx===undefined?[w/2,h/2]:lokal(cx,cy),f=viewW()/w;z=Math.max(3,Math.min(6,z));const k=cv.width/z/w;setCam(cam.x+u*f-u*k,cam.y+v*f-v*k,z)}
 // tempelkan tombol HTML ke posisi dunia
 function place(){const W=$('view').clientWidth,H=$('view').clientHeight,f=W/viewW();
   document.querySelectorAll('.plot').forEach((b,i)=>{const [c,r]=M.plots[+b.dataset.i],[a,d]=toScreen(c*T,r*T);b.style.cssText=`left:${a}px;top:${d}px;width:${2*T*f}px;height:${2*T*f}px`});
@@ -386,8 +389,8 @@ function isiBuku(){$('bukuC').innerHTML=Object.entries(COMBO).map(([k,c])=>`<li>
   $('scr-buku').querySelectorAll('[data-n]').forEach(c=>put(c,ASET.char[c.dataset.n].walk[0]));$('scr-buku').querySelectorAll('[data-t]').forEach(c=>put(c,ASET.tower[c.dataset.t][1]))}
 function show(s){screen=s;document.querySelectorAll('.scr').forEach(e=>e.hidden=e.id!=='scr-'+s);
   $('hud').hidden=G.demo||s==='akhir';if(!$('hud').hidden)place();if(s){closeRing();G.aim=null}if(s==='peta')mapCards();ui()}
-function demo(){loadMap(0);reset(true);setCam(0,0,4);[[1,'barak',1],[2,'pemanah',2],[3,'penyihir',1],[4,'meriam',2],[8,'pemanah',1]].forEach(([i,t,l])=>build(i,t,true,l));tilePanel()}
-function play(i){antre=[];loadMap(i);reset();plots();waveButtons();tilePanel();show(null);const z=view.clientWidth<560?5:3;setCam(0,M.px[0][0][1]-ROWS*T*K/z/2,z);say(M.name,3)}
+function demo(){loadMap(0);reset(true);setCam(0,0,4);[[1,'barak',1],[2,'pemanah',2],[3,'penyihir',1],[4,'meriam',2],[8,'pemanah',1]].forEach(([i,t,l])=>build(i,t,true,l))}
+function play(i){antre=[];loadMap(i);reset();plots();waveButtons();show(null);const z=hp()?4:view.clientWidth<560?5:3;setCam(0,M.px[0][0][1]-cv.height/z/2,z);say(M.name,3)}
 const toMenu=()=>{demo();show('menu')};
 const thumbs=MAPS.map((m,i)=>{loadMap(i);const c=mk(COLS*T,ROWS*T),q=c.getContext('2d');q.drawImage(M.bg,0,0);M.decor.forEach(([a,b,img])=>q.drawImage(img,a*T-3,b*T-13));q.drawImage(ASET.gerbang,COLS*T-27,M.exit-33);return c});
 function mapCards(){$('maps').innerHTML=MAPS.map((m,i)=>`<button id="map${i}" data-map="${i}"><canvas width="480" height="336"></canvas><b>${m.name}</b><span class="stars" aria-label="${best[i+diff]||0} dari 3 bintang">${stars(best[i+diff]||0)}</span></button>`).join('');
@@ -396,13 +399,27 @@ function mapCards(){$('maps').innerHTML=MAPS.map((m,i)=>`<button id="map${i}" da
 $('maps').onclick=e=>{const b=e.target.closest('button');if(b)play(+b.dataset.map)};
 $('diffs').onclick=e=>{const b=e.target.closest('button');if(b){diff=b.dataset.diff;mapCards();$('diff-'+diff).focus()}};
 function pause(on){if(G.demo||G.over)return;G.paused=on;show(on?'jeda':null)}
-const act={main:()=>show('peta'),buku:()=>{dari=screen;show('buku')},tutup:()=>show(dari),paham:()=>paham(),cara:()=>show('cara'),menu:toMenu,lanjut:()=>pause(false),ulang:()=>play(M.id),peta:()=>{demo();show('peta')},berikut:()=>play(M.id+1),
+const act={main:()=>{if(hp()&&document.fullscreenEnabled&&!document.fullscreenElement)mintaPenuh();show('peta')},buku:()=>{dari=screen;show('buku')},tutup:()=>show(dari),paham:()=>paham(),cara:()=>show('cara'),menu:toMenu,lanjut:()=>pause(false),ulang:()=>play(M.id),peta:()=>{demo();show('peta')},berikut:()=>play(M.id+1),
   suara:()=>{sound=!sound;ui()},jeda:()=>pause(true),zoom:()=>zoom(cam.z>=6?3:cam.z+1),cepat:()=>{G.speed=G.speed%3+1;ui()},penuh:fill};
 view.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b)act[b.dataset.act]()});
-// layar penuh: pakai fitur browser kalau diizinkan, kalau tidak cukup memenuhi halaman
-function fill(){const on=$('stage').classList.toggle('fill');document.body.classList.toggle('kunci',on);
-  try{const p=on?$('stage').requestFullscreen?.():document.fullscreenElement&&document.exitFullscreen();p?.catch?.(()=>{})}catch{}}
-document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement){$('stage').classList.remove('fill');document.body.classList.remove('kunci')}});
+/* --- ukuran layar ---
+   HP: selalu memenuhi layar dan mendatar. Kalau HP dipegang tegak, gamenya diputar 90 derajat.
+   Komputer: layar penuh lewat tombol. */
+const hp=()=>matchMedia('(pointer:coarse)').matches&&Math.min(innerWidth,innerHeight)<600;
+let penuh=false;
+function layout(){const s=$('stage'),on=penuh||hp();putar=hp()&&innerHeight>innerWidth;
+  s.classList.toggle('fill',on);document.body.classList.toggle('kunci',on);
+  if(on){const w=putar?innerHeight:innerWidth,h=putar?innerWidth:innerHeight,vh=Math.min(h,Math.round(w*ROWS/COLS));
+    s.style.cssText=`width:${w}px;height:${h}px;`+(putar?`left:${innerWidth}px;transform:rotate(90deg)`:'left:0');view.style.cssText=`width:${w}px;height:${vh}px`}
+  else s.style.cssText=view.style.cssText='';
+  const H=Math.round(cv.width*view.clientHeight/view.clientWidth);if(H&&cv.height!==H)cv.height=H;
+  document.querySelectorAll('[data-act=penuh]').forEach(b=>b.hidden=hp()&&!document.fullscreenEnabled);
+  if(M)setCam(cam.x,cam.y)}
+// minta layar penuh ke browser; di Android sekalian kunci posisi mendatar
+async function mintaPenuh(){try{await document.documentElement.requestFullscreen?.({navigationUI:'hide'});await screen_.orientation?.lock?.('landscape')}catch{}layout()}
+const screen_=self.screen;
+function fill(){if(document.fullscreenElement){document.exitFullscreen().catch(()=>{});penuh=false}else if(penuh&&!hp())penuh=false;else{penuh=!hp();mintaPenuh()}layout()}
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)penuh=false;layout()});
 
 /* --- tombol dua langkah ---
    Mouse: arahkan untuk melihat info, klik untuk memilih.
@@ -487,44 +504,30 @@ addEventListener('keydown',e=>{if(G.demo||G.over||e.ctrlKey||e.metaKey||e.altKey
 /* --- geser dan zoom dengan jari atau mouse --- */
 const jari=new Map();let geser=false,jarak=0;
 view.addEventListener('pointerdown',e=>{if(!jari.size)geser=false;if(screen||e.target.closest('button:not(.plot)'))return;jari.set(e.pointerId,{x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY});if(jari.size===2){const [a,b]=[...jari.values()];jarak=dist(a,b)}});
-addEventListener('pointermove',e=>{const p=jari.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
+addEventListener('pointermove',e=>{const p=jari.get(e.pointerId);if(!p)return;const sx=e.clientX-p.x,sy=e.clientY-p.y,dx=putar?sy:sx,dy=putar?-sx:sy;p.x=e.clientX;p.y=e.clientY;
   if(jari.size===2){geser=true;const [a,b]=[...jari.values()],d=dist(a,b);if(d>jarak*1.22||d<jarak*.82){zoom(cam.z+(d>jarak?1:-1),(a.x+b.x)/2,(a.y+b.y)/2);jarak=d}return}
   if(!geser&&Math.hypot(p.x-p.x0,p.y-p.y0)<8)return;
   if(!geser){geser=true;cam.fx=cam.x;cam.fy=cam.y}const f=viewW()/view.clientWidth;cam.fx=Math.max(0,Math.min(COLS*T-viewW(),(cam.fx??cam.x)-dx*f));cam.fy=Math.max(0,Math.min(ROWS*T-viewH(),(cam.fy??cam.y)-dy*f));setCam(cam.fx,cam.fy)});
 for(const n of['pointerup','pointercancel'])addEventListener(n,e=>{jari.delete(e.pointerId);cam.fx=cam.fy=undefined});
 view.addEventListener('click',e=>{if(geser&&e.detail){geser=false;e.stopPropagation();e.preventDefault()}},true);
-// roda mouse: hanya di layar penuh atau dengan Ctrl, supaya halaman tetap bisa digulir
-view.addEventListener('wheel',e=>{if(screen||!(e.ctrlKey||$('stage').classList.contains('fill')))return;e.preventDefault();const t=performance.now();if(t-(cam.t||0)<140)return;cam.t=t;zoom(cam.z+(e.deltaY<0?1:-1),e.clientX,e.clientY)},{passive:false});
-addEventListener('resize',()=>{if(G&&!G.demo&&!$('ring').hidden)closeRing();if(M)place()});
+// roda mouse untuk zoom
+view.addEventListener('wheel',e=>{if(screen)return;e.preventDefault();const t=performance.now();if(t-(cam.t||0)<140)return;cam.t=t;zoom(cam.z+(e.deltaY<0?1:-1),e.clientX,e.clientY)},{passive:false});
+addEventListener('resize',()=>{if(G&&!G.demo&&!$('ring').hidden)closeRing();layout()});
 addEventListener('pointerdown',()=>{try{actx=actx||new AudioContext();actx.resume()}catch{}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&!screen)pause(true)});
 paint(document);isiBuku();face($('fRaka'),'pahlawan');face($('fLaras'),'laras');put($('cA'),ASET.puyuh[1][0]);face($('fRein'),'relawan');
 document.querySelectorAll('#scr-cara canvas[data-n]').forEach(c=>put(c,ASET.char[c.dataset.n].idle[0]));put($('cT'),ASET.tower.pemanah[0]);
 
-/* ============ 7. GALERI ASET DAN TILESET (di bawah game) ============ */
-let pose='walk';
-const CAST=['pahlawan','laras','prajurit','relawan','lendir','orc','serigala','kelelawar','zirah','dukun','tameng','kerangka','goblin','hantu','troll','golem','bos'];
-$('cast').innerHTML=CAST.map(n=>`<figure><canvas width="48" height="32" data-n="${n}"></canvas><figcaption>${ASET.NAMA[n]}</figcaption></figure>`).join('');
-const cast=[...$('cast').querySelectorAll('canvas')];
-$('poses').onclick=e=>{const b=e.target.closest('button');if(!b)return;pose=b.dataset.p;$('poses').querySelectorAll('button').forEach(o=>o.setAttribute('aria-pressed',o===b))};
-let castF=-1;function drawCast(t){const f=t/140|0;if(f===castF)return;castF=f;cast.forEach(c=>{const A=ASET.char[c.dataset.n][pose],i=pose==='die'?Math.min(A.length-1,f%9):pose==='idle'?(f>>2)%2:f%A.length;put(c,A[i])})}
-$('towers').innerHTML=Object.keys(TOWERS).map(k=>`<figure>${[0,1,2].map(l=>`<canvas width="32" height="48" data-a="${k+l}"></canvas>`).join('')}<figcaption>${TOWERS[k].name} tingkat 1 sampai 3</figcaption></figure>`).join('');
-$('towers').querySelectorAll('canvas').forEach(c=>put(c,ASET.tower[c.dataset.a.slice(0,-1)][+c.dataset.a.slice(-1)]));
-let hot=null;
-function drawTiles(){const c=$('peta'),q=c.getContext('2d'),m=M;q.setTransform(2,0,0,2,0,0);q.imageSmoothingEnabled=false;q.drawImage(m.bg,0,0);if(hot){q.fillStyle='#0b241ac0';m.cells.forEach((k,i)=>{if(k!==hot)q.fillRect(i%COLS*T,(i/COLS|0)*T,T,T)})}q.fillStyle='#ffffff60';for(let i=1;i<COLS;i++)q.fillRect(i*T-.25,0,.5,ROWS*T);for(let i=1;i<ROWS;i++)q.fillRect(0,i*T-.25,COLS*T,.5)}
-function tilePanel(){hot=null;$('nT').textContent=M.tiles.size;$('nC').textContent=M.cells.length;$('tileT').textContent=`Peta ${M.name} disusun dari potongan kecil`;$('set').replaceChildren(...[...M.tiles].sort((a,b)=>b[1].n-a[1].n).map(([k,t])=>{const b=document.createElement('button');b.setAttribute('aria-pressed',false);b.setAttribute('aria-label',`Potongan ${k.replace(/\d+/,'').replace('road','jalan').replace('water','air').replace('grass','tanah')}, dipakai ${t.n} kali`);
-  const c=mk(T,T);put(c,t.img);b.append(c,t.n+'x');b.onclick=()=>{hot=hot===k?null:k;$('set').querySelectorAll('button').forEach(o=>o.setAttribute('aria-pressed',o===b&&!!hot));drawTiles()};return b}));drawTiles()}
-
-/* ============ 8. LOOP UTAMA ============ */
+/* ============ 7. LOOP UTAMA ============ */
 let last=0,uiT=0;
 function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;
   if(G.demo)step(dt);else if(!G.paused&&!G.over)for(let i=0;i<G.speed;i++)if(!G.over&&!G.paused)step(dt);
   if(sayT>0&&(sayT-=dt)<=0)$('say').textContent='';
-  draw();drawCast(t);if(screen==='baru')gambarMonster($('kM'),(t/150|0)%4);if((uiT+=dt)>.1){uiT=0;ui()}requestAnimationFrame(loop)}
+  draw();if(screen==='baru')gambarMonster($('kM'),(t/150|0)%4);if((uiT+=dt)>.1){uiT=0;ui()}requestAnimationFrame(loop)}
 // simpan keadaan saat halaman diperbarui; gelombang yang belum selesai diulang
 const HOT=self.claude?.hot,OLD={archer:'pemanah',barracks:'barak',mage:'penyihir',cannon:'meriam'};
 HOT?.snapshot?.(()=>G.demo||G.over?{d:diff}:{v:3,g:G.gold,l:G.lives,w:Math.max(0,G.wave-(G.running?1:0)),t:G.towers.map(t=>[t.i,t.type,t.lv,t.mate?t.mate.i:-1]),m:M.id,d:diff,x:G.heroes.map(h=>h.xp)});
-function start(d){if(LEVEL_SULIT[d?.d])diff=d.d;
+function start(d){layout();if(LEVEL_SULIT[d?.d])diff=d.d;
   if(d?.t&&!d.o&&(d.w>0||d.t.length)){play(MAPS[d.m]?d.m:0);G.gold=d.g;G.lives=d.l;G.wave=d.w;d.t.forEach(([i,ty,lv])=>{ty=OLD[ty]||ty;if(d.v!==3){if(TOWERS[ty]){G.gold+=TOWERS[ty].cost;for(let l=0;l<lv;l++)G.gold+=upCost({type:ty,lv:l})}return} // peta lama: menaranya diuangkan
     if(M.plots[i]&&TOWERS[ty])build(i,ty,true,lv)});if(d.t[0]?.length>3){const c=i=>G.towers.find(t=>t.i===i);G.towers.forEach(putus);d.t.forEach(([i,,,m])=>{const t=c(i),o=c(m);if(t&&o&&!t.mate)sambung(t,o,true)})}G.heroes.forEach((h,i)=>{h.xp=(Array.isArray(d.x)?d.x[i]:d.x)||0;while(h.lv<4&&h.xp>=HERO.xp[h.lv+1])heroUp(h)});pause(true)}
   else toMenu();

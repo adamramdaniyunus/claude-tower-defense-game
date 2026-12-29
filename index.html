@@ -1,8 +1,10 @@
 <!DOCTYPE html>
 <html lang="id"><head><meta charset="utf-8">
 <title>Penjaga Lembah</title>
-<meta name="claude:search" content="A playable pixel-art tower defense game in Indonesian with a title menu, a map select screen, three maps (green valley, red desert, snowy peak) and three difficulty levels. The player taps a plot to open a ring of four towers, upgrades or sells them, moves two heroes (a wind knight and a fire archer) whose automatic skills combine into a firestorm, on large maps that can be zoomed and dragged, calls meteors and reinforcements, and links nearby towers into six tower combos, and survives ten waves of thirteen monster types such as ghosts, skeletons, trolls and golems. Below the game are an animated gallery of its original sprites and the small tiles each map is built from. Similar in genre to classic fantasy tower defense games.">
+<meta name="claude:search" content="A playable pixel-art tower defense game in Indonesian with a title menu, a map select screen, three maps (green valley, red desert, snowy peak) and three difficulty levels. The player taps a plot to open a ring of four towers, upgrades or sells them, moves two heroes (a wind knight and a fire archer) whose automatic skills combine into a firestorm, on large maps that can be zoomed and dragged, calls meteors and reinforcements, and links nearby towers into six tower combos, and survives ten waves of thirteen monster types such as ghosts, skeletons, trolls and golems. On phones it fills the screen in landscape. Similar in genre to classic fantasy tower defense games.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b241a"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Penjaga Lembah">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="ikon-192.png"><link rel="icon" href="ikon-192.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Pixelify+Sans:wght@500;700&display=swap">
 <link rel="stylesheet" href="style.css">
 </head><body>
@@ -39,12 +41,5 @@
 <div id="scr-akhir" class="scr" hidden><div class="panel"><h2 id="mT"></h2><div id="mS" class="stars"></div><p id="mP"></p><button id="nextMap" class="utama" data-act="berikut">Peta berikutnya</button><button data-act="ulang">Main lagi</button><button data-act="peta">Pilih peta</button></div></div>
 </div></div></main>
 
-<section id="aset"><div class="in"><h2>Aset orisinal game ini</h2>
-<p>Tujuh belas karakter, tiap frame 48×32 piksel, semuanya digambar lewat kode di aset.js.</p>
-<div id="poses" role="group" aria-label="Pilih animasi"><button id="p-idle" data-p="idle" aria-pressed="false">Diam</button><button id="p-walk" data-p="walk" aria-pressed="true">Jalan</button><button id="p-attack" data-p="attack" aria-pressed="false">Serang</button><button id="p-die" data-p="die" aria-pressed="false">Mati</button></div>
-<div id="cast"></div><div id="towers"></div></div></section>
-<section id="tiles"><div class="in"><h2 id="tileT">Peta disusun dari potongan kecil</h2>
-<p>Ada <b id="nC"></b> kotak di peta, tapi gambarnya cuma <b id="nT"></b> potongan 16×16 piksel. Angka di bawah tiap potongan menunjukkan berapa kali dipakai. Tekan salah satu untuk melihat letaknya.</p>
-<div id="susun"><canvas id="peta" width="960" height="672"></canvas><div id="set"></div></div></div></section>
 <script src="aset.js"></script><script src="game.js"></script>
 </body></html>
