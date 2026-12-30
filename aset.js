@@ -90,12 +90,15 @@ const KEPALA={
   tengkorak(g,c,h,p,eye,s){const O2='#1d1624';g.r(c-4,h-2,9,2,s.skin);g.r(c,h+2,3,3,O2);g.r(c+4,h+2,2,3,O2);if(!p.ko){g.p(c+1,h+3,'#ff5a3d');g.p(c+4,h+3,'#ff5a3d')}g.r(c+3,h+5,1,1,O2);g.r(c,h+7,6,1,O2);[1,3,5].forEach(i=>g.p(c+i,h+7,s.skin));g.r(c-5,h+5,2,3,s.skinD);g.r(c-6,h-3,11,2,'#6b3f22');g.r(c-6,h-2,3,3,'#6b3f22')},
   goblin(g,c,h,p,eye,s){eye('#1d1624','#fff36b');g.r(c-10,h+1,5,2,s.skin);g.r(c-8,h+3,3,2,s.skinD);g.r(c+6,h+4,3,2,s.skin);g.r(c+2,h+6,4,1,'#1d1624');g.p(c+3,h+6,'#fff');g.p(c+5,h+6,'#fff');g.r(c-5,h-2,11,3,'#8a5530');g.r(c-3,h-4,7,2,'#8a5530');g.r(c,h-2,3,2,'#8fd8f2');g.r(c+4,h-2,2,2,'#8fd8f2')},
   troll(g,c,h,p,eye,s){eye('#1d1624','#ffe36b');g.r(c,h+1,6,1,s.skinD);g.r(c+5,h+3,4,4,s.skin);g.r(c+5,h+6,4,1,s.skinD);g.r(c-8,h+2,3,4,s.skin);g.r(c+1,h+7,4,1,'#1d1624');g.r(c+1,h+5,1,2,'#fff8e8');[[-4,-5,5],[-1,-6,6],[2,-4,4]].forEach(([u,v,n])=>g.r(c+u,h+v,2,n+1,'#ff7a3d'));g.r(c-6,h-2,4,5,'#d8562a')},
+  barbar(g,c,h,p,eye,s){eye('#1d1624');const r='#d8562a',d='#a83c1c';g.r(c-1,h+5,7,3,r);g.r(c,h+8,5,2,r);g.r(c+1,h+10,3,1,d);g.r(c-6,h+1,3,8,r);g.r(c-6,h+5,2,5,d);g.r(c-5,h-2,11,4,'#8392a8');g.r(c-5,h-2,3,4,'#59647a');g.r(c-3,h-3,7,1,'#c3cedb');[[c-7,-1],[c+6,1]].forEach(([u,q])=>{g.r(u,h-3,2,3,'#fff1d0');g.r(u+q,h-5,2,3,'#fff1d0')})},
   raja(g,c,h,p,eye,s){KEPALA.orc(g,c,h,p,eye,s);const y='#ffd65c',d='#d8962a';g.r(c-5,h-2,11,3,y);g.r(c-5,h-2,3,3,d);[-5,-1,2,5].forEach(u=>g.r(c+u,h-5,1,3,y));g.p(c+1,h-1,'#d8402f');g.p(c+4,h-1,'#58d0c0')},
   tudung(g,c,h,p,eye,s){eye(O);g.r(c-6,h-2,11,3,s.hood);g.r(c-6,h,4,9,s.hood);g.r(c-6,h+2,2,7,s.hoodD);g.r(c-4,h-4,7,2,s.hood);g.r(c-7,h-3,3,2,s.hood)}};
 
 const SPEK={
   prajurit:{name:'Prajurit',skin:'#f6c79a',skinD:'#d99a6c',body:'#3f74d6',bodyD:'#2a4d9c',belt:'#6b3f22',trim:'#ffd65c',leg:'#59647a',legD:'#434c60',boot:'#6b3f22',metal:'#c3cedb',metalD:'#8392a8',plume:'#3f74d6',plumeD:'#2a4d9c',shield:'#3f74d6',shieldD:'#2a4d9c',glove:'#8392a8',weapon:pedang(9),head:KEPALA.helm},
   relawan:{name:'Relawan',skin:'#d99a6c',skinD:'#b3764b',body:'#5da345',bodyD:'#3f7a33',belt:'#6b3f22',trim:'#ffd65c',leg:'#8a5530',legD:'#6b3f22',boot:'#4a2c18',hood:'#5da345',hoodD:'#3f7a33',weapon:kapak(),head:KEPALA.tudung},
+  paladin:{name:'Paladin',skin:'#f6c79a',skinD:'#d99a6c',body:'#fbf6e4',bodyD:'#cfc6a8',belt:'#d8962a',trim:'#ffd65c',chest:'#ffd65c',leg:'#c3cedb',legD:'#8392a8',boot:'#d8962a',metal:'#fbf6e4',metalD:'#cfc6a8',plume:'#ffd65c',plumeD:'#d8962a',shield:'#ffd65c',shieldD:'#d8962a',cape:'#3f74d6',capeD:'#2a4d9c',glove:'#d8962a',weapon:pedang(11,'#fff6c8','#ffd65c'),head:KEPALA.helm},
+  barbar:{name:'Barbar',skin:'#eab080',skinD:'#c4854f',body:'#eab080',bodyD:'#c4854f',belt:'#4a2c18',trim:'#ffd65c',tabard:'#8a5530',leg:'#8a5530',legD:'#6b3f22',boot:'#4a2c18',sleeve:'#eab080',weapon:kapak(2),head:KEPALA.barbar},
   pahlawan:{name:'Kapten Raka',skin:'#f6c79a',skinD:'#d99a6c',body:'#f4f1e6',bodyD:'#c9c3b0',belt:'#8a5530',trim:'#ffd65c',chest:'#ffd65c',leg:'#434c60',legD:'#323949',boot:'#8a5530',cape:'#e2483a',capeD:'#a82d28',glove:'#8a5530',weapon:pedang(11,'#c8f6ff','#5bb8d6'),head:KEPALA.pahlawan},
   laras:{name:'Laras',skin:'#e8b088',skinD:'#c98a62',body:'#4a3560',bodyD:'#33244a',belt:'#ffd65c',trim:'#ff7a3d',chest:'#6b4c86',leg:'#33244a',legD:'#251a38',boot:'#a5432a',cape:'#c43d22',capeD:'#8f2a1a',glove:'#a5432a',weapon:busur,head:KEPALA.laras,
     pose:{idle:[{arm:25},{bob:1,arm:30}],walk:[{a:-2,b:2,lb:1,arm:20},{bob:-1,la:1,arm:25},{a:2,b:-2,la:1,arm:30},{bob:-1,lb:1,arm:25}],attack:[{arm:0,tarik:3},{arm:-4,tarik:6,sh:-1},{arm:0,sh:1},{arm:12}]}},
@@ -156,8 +159,10 @@ function lembar(n){const c=mk(W*4,H*4),x=c.getContext('2d');ANIM.forEach((a,j)=>
 
 /* ---- menara 32x48, dasar di bawah ---- */
 const ATAP={pemanah:['#d8593c','#9c3727'],barak:['#3f74d6','#2a4d9c'],penyihir:['#9a5cc4','#643489'],meriam:['#4f5a6b','#323949']};
-function menara(type,lv){
-  const c=mk(32,48),x=c.getContext('2d'),R=(a,b,w,h,f)=>{x.fillStyle=f;x.fillRect(a,b+4,w,h)},[A,B]=ATAP[type],Y='#ffd65c',Yd='#d8962a';
+// warna atap untuk dua cabang di tingkat 4
+const ATAP4={pemanah:[['#3f7a45','#275230'],['#eda53a','#b06a1c']],barak:[['#fbf6e4','#cfc6a8'],['#b8452f','#7d2a1c']],penyihir:[['#3f8fd6','#24588f'],['#4a3560','#2c1c3e']],meriam:[['#7d2a1c','#521810'],['#4f5a6b','#323949']]};
+function menara(type,lv,cab){
+  const c=mk(32,48),x=c.getContext('2d'),R=(a,b,w,h,f)=>{x.fillStyle=f;x.fillRect(a,b+4,w,h)},[A,B]=cab===undefined?ATAP[type]:ATAP4[type][cab],Y='#ffd65c',Yd='#d8962a';
   const batu=(a,b,w,h)=>{R(a-1,b-1,w+2,h+2,O);R(a,b,w,h,'#c4c6b8');R(a,b,2,h,'#dfe0d2');const s=Math.ceil(w*.36);R(a+w-s,b,s,h,'#8f9389');for(let j=2;j<h-1;j+=4)for(let i=(j/4|0)%2*3+1;i<w-4;i+=7)R(a+i,b+j,4,1,i>w-s-2?'#6f736b':'#a2a598');R(a,b+h-2,w,2,'#73776f')};
   const atap=(cx,b,half,h)=>{for(let j=0;j<h;j++){const w=Math.round(half*(j+1)/h);R(cx-w-1,b+j,w*2+2,1,O);R(cx-w,b+j,w,1,A);R(cx,b+j,w,1,B);if(j%3===2&&w>3)R(cx-w+1,b+j,w-1,1,B)}R(cx-half-1,b+h,half*2+2,1,O);if(lv>1)R(cx-half,b+h-1,half*2,1,Y)};
   const bendera=(a,b,q=Y)=>{R(a,b,1,9,O);R(a+1,b,6,3,q);R(a+1,b+3,3,1,q)};
@@ -167,12 +172,23 @@ function menara(type,lv){
     atap(16,1-u,12,8);R(13,31,6,10,O);R(14,32,4,9,'#6b3f22');if(lv>0){R(4,24,4,9,O);R(5,24,2,8,Y);R(24,24,4,9,O);R(25,24,2,8,Y)}}
   if(type==='barak'){batu(4,25,24,16);atap(16,12,15,12);R(11,29,10,12,O);R(12,30,8,11,'#8a5530');R(15,30,1,11,'#6b3f22');R(17,35,2,1,Y);R(6,29,3,5,O);R(7,30,1,3,'#7ff0ff');R(23,29,3,5,O);R(24,30,1,3,'#7ff0ff');
     if(lv>0)bendera(5,7);if(lv>1){bendera(25,7,'#e2483a');R(13,17,6,6,O);R(14,18,4,4,Y)}}
-  if(type==='penyihir'){batu(10,19,12,22);R(6,16,20,5,O);R(7,17,18,3,Y);R(7,19,18,1,Yd);atap(16,3,10,12);const m=lv>1?'#ff9cf0':'#7ff0ff';R(13,24,6,8,O);R(14,25,4,6,m);R(15,26,1,3,'#fff');R(14,-3,4,6,O);R(15,-2,2,4,m);R(13,35,6,6,O);
+  if(type==='penyihir'){batu(10,19,12,22);R(6,16,20,5,O);R(7,17,18,3,Y);R(7,19,18,1,Yd);atap(16,3,10,12);const m=cab===0?'#fff36b':cab===1?'#7be04f':lv>1?'#ff9cf0':'#7ff0ff';R(13,24,6,8,O);R(14,25,4,6,m);R(15,26,1,3,'#fff');R(14,-3,4,6,O);R(15,-2,2,4,m);R(13,35,6,6,O);
     if(lv>0){[[3,9],[26,12]].forEach(([a,b])=>{R(a-1,b-1,5,7,O);R(a,b,3,5,m);R(a,b,1,2,'#fff')})}}
-  if(type==='meriam'){batu(4,26,24,15);for(let i=0;i<4;i++){R(3+i*7,20,6,7,O);R(4+i*7,21,4,5,'#c4c6b8');R(7+i*7,21,1,5,'#8f9389')}
+  if(type==='meriam'&&cab===undefined){batu(4,26,24,15);for(let i=0;i<4;i++){R(3+i*7,20,6,7,O);R(4+i*7,21,4,5,'#c4c6b8');R(7+i*7,21,1,5,'#8f9389')}
     const u=lv*2,w=12+lv*2,a=16-w/2;R(a-1,9-u,w+2,14+u,O);R(a,10-u,w,12+u,A);R(a+w-5,10-u,5,12+u,B);R(a+1,10-u,2,12+u,'#7b8796');R(a-2,7-u,w+4,5,O);R(a-1,8-u,w+2,3,lv>1?Y:lv?'#d98b3a':'#8392a8');if(lv>0)R(a,16-u,w,2,lv>1?Y:'#d98b3a');R(12,31,8,10,O);R(13,32,6,9,'#4a2c18')}
+  /* --- hiasan khusus cabang --- */
+  const perak='#c3cedb';
+  if(type==='meriam'&&cab!==undefined){batu(3,27,26,14);for(let i=0;i<4;i++){R(2+i*7,21,7,7,O);R(3+i*7,22,5,5,'#c4c6b8');R(7+i*7,22,1,5,'#8f9389')}R(12,32,8,9,O);R(13,33,6,8,'#4a2c18');
+    if(cab===0){R(4,6,24,17,O);R(5,7,22,15,A);R(19,7,8,15,B);R(7,8,2,13,'#c2553f');R(2,3,28,6,O);R(3,4,26,4,Y);R(3,7,26,1,Yd);R(7,4,18,2,O);R(5,15,22,2,Y)}
+    else for(const [u,v] of [[3,8],[12,4],[21,8]]){R(u,v,8,16,O);R(u+1,v+1,6,14,A);R(u+5,v+1,2,14,B);R(u+1,v+1,1,14,'#7b8796');R(u-1,v-1,10,4,O);R(u,v,8,2,Y);R(u+1,v+9,6,1,Y)}}
+  if(type==='pemanah'&&cab===0){R(13,10,19,5,O);R(14,11,17,1,perak);R(14,12,17,2,'#7b8796');R(28,10,3,4,Y);R(17,8,7,3,O);R(18,9,5,1,'#7ff0ff');R(15,-4,2,6,O)}
+  if(type==='pemanah'&&cab===1){[[0,16],[25,16]].forEach(([u,v])=>{R(u,v+6,7,5,O);R(u+1,v+7,5,3,'#b97a47');R(u+1,v+1,5,6,'#f6c79a');R(u+1,v,5,3,'#eda53a');R(u+3,v+3,1,2,O)})}
+  if(type==='penyihir'&&cab===0){[[1,18,1],[27,18,-1]].forEach(([u,v,d])=>{[[0,0],[1,1],[2,2],[1,3],[0,4],[1,5],[2,6],[1,7]].forEach(([p,q])=>{R(u+p*d,v+q,2,1,'#fff36b')})});R(12,-4,8,2,'#fff36b');R(13,-2,6,2,'#fff')}
+  if(type==='penyihir'&&cab===1){R(12,9,8,6,O);R(13,10,6,3,'#fff8e8');R(14,11,1,1,O);R(17,11,1,1,O);R(14,13,4,1,'#fff8e8')}
+  if(type==='barak'&&cab===0){R(12,15,8,9,O);R(13,16,6,7,'#3f74d6');R(15,16,2,7,Y);R(13,18,6,2,Y)}
+  if(type==='barak'&&cab===1){R(11,15,10,7,O);R(12,16,8,5,'#fff8e8');R(13,18,2,2,O);R(17,18,2,2,O);[[8,12,1],[22,12,-1]].forEach(([u,v,d])=>{R(u,v,2,5,'#fff1d0');R(u+d*2,v+3,2,3,'#fff1d0')})}
   return c}
-const tower={};for(const t in ATAP)tower[t]=[0,1,2].map(l=>menara(t,l));
+const tower={};for(const t in ATAP)tower[t]=[menara(t,0),menara(t,1),menara(t,2),menara(t,2,0),menara(t,2,1)]; // 0-2 tingkat 1-3, 3-4 cabang
 
 /* ---- gerbang kerajaan dan hiasan ---- */
 const gerbang=(()=>{const c=mk(30,50),x=c.getContext('2d'),R=(a,b,w,h,f)=>{x.fillStyle=f;x.fillRect(a,b,w,h)};

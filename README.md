@@ -23,7 +23,8 @@ Buka `index.html` di browser. Tidak perlu instal apa pun.
 ## Isi game
 
 - 3 peta, masing-masing 10 gelombang, dengan 3 tingkat kesulitan
-- 4 menara dengan 3 tingkat, dan 6 combo antar menara
+- 4 menara dengan 3 tingkat dan 2 cabang di tingkat 4
+- 6 combo antar menara
 - 2 pahlawan dengan combo Badai Api dan Ledakan Bara
 - 13 jenis monster, lengkap dengan buku monster
 - 6 combo musuh di tingkat Normal dan Sulit
