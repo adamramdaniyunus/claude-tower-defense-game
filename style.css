@@ -115,7 +115,7 @@ main{width:100%;padding:16px 16px 24px;max-width:max(320px,min(1240px,calc((100d
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* layar kecil: ringkas supaya tidak saling menutupi */
-.panel{grid-template-columns:repeat(2,minmax(0,1fr))}.panel>*{grid-column:span 2}
+.panel{grid-template-columns:repeat(2,minmax(0,1fr))}.panel>*{grid-column:span 2}.panel>.setengah{grid-column:span 1}
 #scr-akhir button:not(.utama){grid-column:span 1}
 @container (max-width:560px) or (max-height:420px){
 .kartu{padding:7px 14px 9px;gap:4px 14px}.kartu p{font-size:14px;line-height:1.22}.kartu .label{font-size:14px;padding:.25em .8em .35em}.isi{gap:2px}.isi h2{font-size:21px}#kP canvas{width:18px}.kartu button{min-height:38px;padding-block:5px 8px;margin-top:3px}

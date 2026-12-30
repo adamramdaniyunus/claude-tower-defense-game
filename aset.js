@@ -111,6 +111,46 @@ const SPEK={
   dukun:{name:'Dukun',skin:'#6aa86a',skinD:'#477d50',body:'#7b4aa3',bodyD:'#57307a',belt:'#ffd65c',trim:'#ffd65c',robe:1,leg:'#477d50',legD:'#376340',boot:'#376340',weapon:tongkat('#7be04f'),magic:'#7be04f',head:KEPALA.dukun},
   bos:{name:'Raja Orc',skin:'#b06fc4',skinD:'#7c4391',body:'#434c60',bodyD:'#2f3646',belt:'#ffd65c',trim:'#d8402f',chest:'#59647a',leg:'#7c4391',legD:'#5f3171',boot:'#2f3646',cape:'#a82d28',capeD:'#761d1f',sleeve:'#b06fc4',glove:'#ffd65c',weapon:kapak(2,'#ffe9a0'),head:KEPALA.raja}};
 
+/* ---- Kapten Raka: digambar khusus, lebih besar dan lebih halus (frame 64x46) ---- */
+const RW={o:'#fff0a6',h:'#ffd049',H:'#e09a2c',q:'#a8641c',s:'#ffd9b0',S:'#f0b284',t:'#c97f52',e:'#2748a8',i:'#7fb8ff',w:'#ffffff',r:'#ee4f3f',R:'#ab2b28',b:'#8a4f18',m:'#a5523c',p:'#f79a80',k:'#1d1624',
+  y:'#ffd65c',g:'#fff6c4',G:'#c9852a',c:'#fbf6e4',C:'#d3c9ab',d:'#6b3f22',D:'#4a2c18',n:'#47557c',N:'#323c5c',u:'#4f86ea',U:'#2f59b0'};
+const KEPALA_RAKA=['......hh...hh....','...hhhoohhhoohh..','..hoooohhooohhhh.','.hhohhhohhhhohhhh','HhhhhhhhhhhhhhhhH','HhrrrrrrrrrrrrrrR','HHRrrrwrrrrrwrrrR','HhHRRRRRRRRRRRRR.','HHhSsbbbssssbbbs.','HqHSswessssswess.','.HtSsweissssweis.','.HqSpsesssspsess.','..HtSpssssssssps.','...qtSSssmmmssS..','.....tttSSSSSt...'];
+const BADAN_RAKA=['..yggyyyyG..','.CyygkkgyyG.','.CyyykkyyyG.','CCcGyyyyGccc','CCccccccccc.','.DddddygddD.','.CCccGcccGc.','.CCcCcccCcc.'];
+const cetak=(g,x,y,rows)=>rows.forEach((r,j)=>[...r].forEach((q,i)=>RW[q]&&g.p(x+i,y+j,RW[q])));
+function raka(q){const p={a:0,b:0,la:0,lb:0,bob:0,sh:0,arm:48,wp:-62,f:0,sw:0,lean:0,...q},g=pix(64,46),c=27+p.sh,K=43,y=K-30+Math.round(p.bob);
+  // jubah berkibar: tiap baris bergeser mengikuti gelombang
+  for(let j=0;j<19;j++){const o=Math.sin(p.f*Math.PI/4+j*.42)*j*.16,x0=c-7-j*(.34+p.lean*.05)+o,w=8+j*.28;for(let i=0;i<w;i++){const u=i/w,lip=Math.sin(u*9+p.f*Math.PI/4+j*.2);if(j>16&&lip>.55)continue;g.p(x0+i,y+12+j,u<.16?'#7f1d20':lip>.6?'#ff6b57':lip<-.5?'#a82d28':'#d93d32')}}
+  // ujung ikat kepala
+  for(let i=0;i<8;i++){const o=Math.sin(p.f*Math.PI/4+i*.7)*1.5;g.r(c-9-i,y+4+o+i*.35,1,2,i>5?RW.R:RW.r);g.p(c-9-i,y+7+Math.sin(p.f*Math.PI/4+i*.7+1)*1.6+i*.5,RW.R)}
+  // kaki belakang lalu depan
+  const kaki=(x,l,A,B,S)=>{g.r(x,y+20,4,K-y-22-l,A);g.r(x,y+20,1,K-y-22-l,B);g.r(x-1,K-5-l,5,2,S?RW.y:RW.G);g.r(x-1,K-3-l,6,3,S?RW.d:RW.D);g.r(x+2,K-3-l,3,1,S?'#96603a':RW.d);g.r(x-1,K-1-l,6,1,RW.D)};
+  kaki(c-4+Math.round(p.b),Math.round(p.lb),RW.N,'#252d47',0);kaki(c+1+Math.round(p.a),Math.round(p.la),RW.n,RW.N,1);
+  cetak(g,c-6,y+13,BADAN_RAKA);
+  // lengan belakang
+  g.r(c-7,y+14,3,5,RW.C);g.r(c-7,y+18,3,2,RW.D);
+  const hx0=c-8+Math.round(p.kx||0);cetak(g,hx0,y-2,KEPALA_RAKA);
+  if(p.ko){[4,11].forEach(u=>{g.r(hx0+u,y+7,4,3,RW.s);g.r(hx0+u,y+8,4,1,RW.k)})}else if(p.kedip){[5,12].forEach(u=>{g.r(hx0+u,y+7,3,3,RW.s);g.r(hx0+u,y+8,3,1,RW.b)})}
+  if(p.teriak){g.r(hx0+9,y+11,4,3,'#7a2a22');g.r(hx0+9,y+11,4,1,'#fff')}
+  // pedang angin
+  const sx=c+2,sy=y+17,[hx,hy]=g.at(p.arm,sx,sy,6),W=p.wp,q1=W*Math.PI/180,nx=-Math.sin(q1),ny=Math.cos(q1);
+  for(let t=3;t<=17;t+=.4){const[u,v]=g.at(W,hx,hy,t),l=t>15?.4:1;for(let k=-l;k<=l;k+=.5)g.p(u+nx*k,v+ny*k,k<0?'#ffffff':k>0?'#5bb8d6':'#c8f6ff')}
+  for(let k=-3;k<=3;k+=.5){const[u,v]=g.at(W,hx,hy,2.4);g.p(u+nx*k,v+ny*k,Math.abs(k)>2?RW.G:RW.y)}g.line(hx,hy,W,-3,1,RW.d);{const[u,v]=g.at(W,hx,hy,-3.5);g.p(u,v,'#5bd6ff')}
+  // lengan depan: lengan baju, sarung tangan, pelindung bahu biru
+  for(let t=0;t<=5;t+=.5){const[u,v]=g.at(p.arm,sx,sy,t);g.r(u-1.5,v-1.5,3,3,t<3?(t<1.5?RW.c:RW.C):RW.d)}g.r(hx-1.5,hy-1.5,4,4,RW.d);g.r(hx-1.5,hy-1.5,3,1,'#96603a');
+  g.r(sx-3,sy-4,6,4,RW.u);g.r(sx-3,sy-4,6,1,'#9cc0ff');g.r(sx-3,sy-1,6,1,RW.U);g.r(sx-3,sy,6,1,RW.y);g.p(sx+2,sy-3,'#fff');
+  // sapuan angin
+  if(p.sw)for(let d=-95;d<=38;d+=1.6){const n=(d+95)/133,tebal=(1+n*5)*p.sw;for(let r=0;r<tebal;r++)g.fx.push([...g.at(d,sx,sy,22-r),r<1?'#8fdcf5':n>.55?'#ffffff':'#d3f3ff'])}
+  g.cx=27;g.kaki=K;return tepi(g,p.rebah)}
+// beri garis tepi; saat rebah gambar diputar 90 derajat
+function tepi(g,rebah){let a=g.a;const w=g.w,h=g.h;if(rebah){const b=new Array(w*h);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const q=a[y*w+x];if(!q)continue;const nx=g.cx+13-(g.kaki-1-y),ny=Math.min(g.kaki-1,g.kaki-1-(x-g.cx+7)-(rebah===1?7:0));if(nx>0&&nx<w&&ny>0)b[ny*w+nx]=q}g.a=b}
+  const c=mk(w,h),x=c.getContext('2d');a=g.a;for(let j=0;j<h;j++)for(let i=0;i<w;i++){let q=a[j*w+i];if(!q&&((i&&a[j*w+i-1])||(i<w-1&&a[j*w+i+1])||(j&&a[(j-1)*w+i])||(j<h-1&&a[(j+1)*w+i])))q=O;if(q){x.fillStyle=q;x.fillRect(i,j,1,1)}}
+  g.fx.forEach(([i,j,q])=>{x.fillStyle=q;x.fillRect(Math.round(i),Math.round(j),1,1)});c.cx=g.cx;c.kaki=g.kaki+1;return c}
+const RAKA={idle:[0,1,2,3,4,5,6,7].map(f=>raka({f,bob:f>2&&f<7?1:0,arm:48+(f>2&&f<7?4:0),wp:-62+(f>2&&f<7?3:0),kedip:f===5})),
+  walk:[0,1,2,3,4,5,6,7].map(f=>{const s=f*Math.PI/4;return raka({f:f*2,lean:4,a:Math.cos(s)*4,b:-Math.cos(s)*4,la:Math.max(0,-Math.sin(s))*3,lb:Math.max(0,Math.sin(s))*3,bob:-Math.abs(Math.sin(s))*1.6,arm:42+Math.cos(s)*16,wp:-50+Math.cos(s)*10})}),
+  attack:[{f:0,arm:-75,wp:-135,sh:-1,b:-2,a:1},{f:1,arm:-112,wp:-172,sh:-2,b:-3,a:1,bob:1},{f:2,arm:-60,wp:-70,sh:2,a:3,b:-3,sw:.5,teriak:1,lean:3},{f:3,arm:8,wp:16,sh:5,a:4,b:-4,bob:1,sw:1,teriak:1,lean:5},{f:4,arm:34,wp:48,sh:4,a:4,b:-3,bob:1,sw:.45,lean:4},{f:5,arm:46,wp:10,sh:2,a:2,b:-1}].map(raka),
+  die:[raka({arm:-80,wp:-110,sh:-3,ko:1,f:2}),raka({ko:1,arm:-50,wp:-60,rebah:1,f:3}),raka({ko:1,arm:-50,wp:-60,rebah:2,f:4})]};
+RAKA.idle[0].wajah=[18,10];
+
 /* ---- makhluk bukan manusia ---- */
 function lendir(w,h,sh=0,up=0,ko){const g=pix(),c=CX+sh,A='#58d0c0',B='#2f9a92',L='#b8fff2';
   for(let j=0;j<h;j++){const f=Math.sqrt(1-((h-1-j)/h)**2),n=Math.max(2,Math.round(w*f));g.r(c-n,29-h+1+j-up,n*2,1,j>h*.65?B:A)}
@@ -144,6 +184,7 @@ function hantu(f,o={}){const g=pix(),c=CX+(o.sh||0),y=5+(o.y||0),A='#c9d8ff',B='
 
 const char={};
 for(const n in SPEK){char[n]={};for(const a in POSE)char[n][a]=(SPEK[n].pose?.[a]||POSE[a]).map(p=>orang(SPEK[n],p))}
+char.pahlawan=RAKA;
 char.lendir={idle:[lendir(9,10),lendir(10,9)],walk:[lendir(9,10),lendir(11,7),lendir(8,12,0,2),lendir(9,11,0,1)],attack:[lendir(11,7,-1),lendir(8,13,0,2),lendir(12,8,4),lendir(10,9,1)],die:[lendir(11,6,0,0,1),lendir(12,5,0,0,1),lendir(14,2)]};
 char.kelelawar={idle:[kelelawar(5),kelelawar(-4)],walk:[kelelawar(7),kelelawar(2),kelelawar(-6),kelelawar(1)],attack:[kelelawar(8,-1),kelelawar(3,1),kelelawar(-7,4),kelelawar(1,2)],die:[kelelawar(8),kelelawar(5,0,1),kelelawar(-1,0,1)]};
 char.serigala={idle:[serigala([0,0,0,0]),serigala([0,0,0,0],{y:1})],walk:[serigala([-3,3,-2,4],{y:-1}),serigala([0,0,1,0]),serigala([4,-3,3,-2]),serigala([1,0,0,1],{y:-1})],attack:[serigala([1,-1,1,-1],{hs:-2,y:1}),serigala([0,-1,0,-1],{hs:-1}),serigala([-3,3,-3,3],{hs:4,y:-1,bite:1}),serigala([-1,1,-1,1],{hs:2})],die:[serigala([2,-2,2,-2],{y:1}),serigala([],{ko:1,y:3}),serigala([],{ko:1,y:4})]};
@@ -151,11 +192,12 @@ char.golem={idle:[golem([0,0]),golem([0,0],{y:1})],walk:[golem([-2,2,1,-1]),gole
 char.hantu={idle:[hantu(0),hantu(2,{y:1})],walk:[hantu(0),hantu(1,{y:-1}),hantu(2,{y:-2}),hantu(3,{y:-1})],attack:[hantu(0,{sh:-2}),hantu(1,{sh:-3,y:-1}),hantu(2,{sh:4,b:1}),hantu(3,{sh:2,b:1})],die:[hantu(0,{b:1}),hantu(1,{h:9,y:-2}),hantu(2,{h:4,y:-3})]};
 const NAMA={golem:'Golem batu',hantu:'Hantu',lendir:'Lendir',kelelawar:'Kelelawar',serigala:'Serigala'};for(const n in SPEK)NAMA[n]=SPEK[n].name;
 // tinggi karakter, untuk meletakkan bar darah
-for(const n in char){const c=char[n].walk[0],d=c.getContext('2d').getImageData(0,0,W,H).data;let y=0;while(y<H&&!Array.from({length:W},(_,i)=>d[(y*W+i)*4+3]).some(Boolean))y++;char[n].top=30-y}
+for(const n in char){const c=char[n].walk[0],w=c.width,h=c.height,d=c.getContext('2d').getImageData(0,0,w,h).data;let y=0;while(y<h&&!Array.from({length:w},(_,i)=>d[(y*w+i)*4+3]).some(Boolean))y++;char[n].top=(c.kaki||30)-y}
+
 // versi putih untuk efek kena pukul
-const putih={};function flash(img,q='#fff'){const m=putih[q]??=new Map();if(!m.has(img)){const c=mk(img.width,img.height),x=c.getContext('2d');x.drawImage(img,0,0);x.globalCompositeOperation='source-in';x.fillStyle=q;x.fillRect(0,0,c.width,c.height);m.set(img,c)}return m.get(img)}
+const putih={};function flash(img,q='#fff'){const m=putih[q]??=new Map();if(!m.has(img)){const c=mk(img.width,img.height),x=c.getContext('2d');x.drawImage(img,0,0);x.globalCompositeOperation='source-in';x.fillStyle=q;x.fillRect(0,0,c.width,c.height);c.cx=img.cx;c.kaki=img.kaki;m.set(img,c)}return m.get(img)}
 const ANIM=['idle','walk','attack','die'];
-function lembar(n){const c=mk(W*4,H*4),x=c.getContext('2d');ANIM.forEach((a,j)=>char[n][a].forEach((f,i)=>x.drawImage(f,i*W,j*H)));return c}
+function lembar(n){const A=char[n],f=A.walk[0],k=Math.max(...ANIM.map(a=>A[a].length)),c=mk(f.width*k,f.height*4),x=c.getContext('2d');ANIM.forEach((a,j)=>A[a].forEach((q,i)=>x.drawImage(q,i*f.width,j*f.height)));return c}
 
 /* ---- menara 32x48, dasar di bawah ---- */
 const ATAP={pemanah:['#d8593c','#9c3727'],barak:['#3f74d6','#2a4d9c'],penyihir:['#9a5cc4','#643489'],meriam:['#4f5a6b','#323949']};

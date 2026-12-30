@@ -36,10 +36,11 @@ Buka `index.html` di browser. Tidak perlu instal apa pun.
 | `index.html` | Kerangka halaman |
 | `style.css` | Tampilan menu dan tombol |
 | `aset.js` | Semua gambar, dibuat lewat kode |
+| `musik.js` | Soundtrack dan efek suara, dibuat lewat kode |
 | `game.js` | Aturan permainan. Angka keseimbangan ada di bagian atas |
 | `aset-png/` | Sprite dalam bentuk PNG, siap dipakai di engine lain |
 
-Tiap file di `aset-png/karakter` berisi 4 kolom x 4 baris, satu frame 48x32 piksel. Urutan barisnya: diam (2 frame), jalan (4), serang (4), mati (3).
+Tiap file di `aset-png/karakter` berisi 4 kolom x 4 baris, satu frame 48x32 piksel. Urutan barisnya: diam (2 frame), jalan (4), serang (4), mati (3). Khusus `pahlawan.png`: 8 kolom, satu frame 64x46 piksel, dengan 8, 8, 6, dan 3 frame.
 
 ## Tentang proyek ini
 

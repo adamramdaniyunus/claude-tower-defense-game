@@ -21,7 +21,7 @@
 </div>
 <div id="say" class="px" role="status"></div>
 
-<div id="scr-menu" class="scr"><h1>Penjaga<br>Lembah</h1><button class="utama" data-act="main">Main</button><div class="baris"><button data-act="cara">Cara main</button><button data-act="buku">Buku monster</button><button data-act="suara">Suara: nyala</button><button data-act="penuh">Layar penuh</button></div></div>
+<div id="scr-menu" class="scr"><h1>Penjaga<br>Lembah</h1><button class="utama" data-act="main">Main</button><div class="baris"><button data-act="cara">Cara main</button><button data-act="buku">Buku monster</button><button data-act="musik">Musik: penuh</button><button data-act="efek">Efek: penuh</button><button data-act="penuh">Layar penuh</button></div></div>
 
 <div id="scr-peta" class="scr" hidden><div class="judul"><button data-act="menu">Kembali</button><h2>Pilih peta</h2></div><div id="maps"></div><div id="diffs" role="group" aria-label="Tingkat kesulitan"></div></div>
 
@@ -36,10 +36,10 @@
 
 <div id="scr-baru" class="scr" role="dialog" aria-modal="true" aria-labelledby="kN" aria-describedby="kS kL" hidden><div class="kartu"><p class="label" id="kT">Monster baru</p><canvas id="kM" width="48" height="32"></canvas><div class="isi"><h2 id="kN"></h2><p id="kS"></p><p class="lawan"><b>Cara melawan</b><span id="kL"></span></p><p id="kP"><canvas width="32" height="48"></canvas><canvas width="32" height="48"></canvas><b id="kC"></b></p></div><button id="kO" class="utama" data-act="paham">Mengerti, lanjut</button></div></div>
 
-<div id="scr-jeda" class="scr" hidden><div class="panel"><h2>Jeda</h2><button class="utama" data-act="lanjut">Lanjut main</button><button data-act="buku">Buku monster</button><button data-act="ulang">Ulangi peta</button><button data-act="suara">Suara: nyala</button><button data-act="peta">Keluar ke pilih peta</button></div></div>
+<div id="scr-jeda" class="scr" hidden><div class="panel"><h2>Jeda</h2><button class="utama" data-act="lanjut">Lanjut main</button><button data-act="buku">Buku monster</button><button data-act="ulang">Ulangi peta</button><button data-act="musik" class="setengah">Musik: penuh</button><button data-act="efek" class="setengah">Efek: penuh</button><button data-act="peta">Keluar ke pilih peta</button></div></div>
 
 <div id="scr-akhir" class="scr" hidden><div class="panel"><h2 id="mT"></h2><div id="mS" class="stars"></div><p id="mP"></p><button id="nextMap" class="utama" data-act="berikut">Peta berikutnya</button><button data-act="ulang">Main lagi</button><button data-act="peta">Pilih peta</button></div></div>
 </div></div></main>
 
-<script src="aset.js"></script><script src="game.js"></script>
+<script src="aset.js"></script><script src="musik.js"></script><script src="game.js"></script>
 </body></html>
